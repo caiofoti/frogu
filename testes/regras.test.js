@@ -1,0 +1,194 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const app = path.join(__dirname, '..', 'app');
+const mod = p => import(pathToFileURL(path.join(app, 'js', p)));
+
+async function bancoTeste() {
+  const SQL = await require(path.join(app, 'vendor', 'sql-wasm.js'))({ locateFile: f => path.join(app, 'vendor', f) });
+  const { criarBanco } = await mod('db/nucleo.js');
+  const { semear } = await mod('db/semente.js');
+  const db = criarBanco(SQL);
+  db.migrar();
+  semear(db, {
+    config: { mes_inicial: '2030-11', mes_final: '2031-03' },
+    contas: [{ nome: 'C', tipo: 'cartao' }],
+    lancamentos: [
+      { conta: 'C', categoria: 'x', descricao: 'parcelado', valor: 100, inicio: '2030-12', parc_ini: 2, parc_total: 3 },
+      { conta: 'C', categoria: 'X', descricao: 'fixo', valor: 10, inicio: '2031-01', recorrente: 1 },
+      { conta: 'C', categoria: 'y', descricao: 'avulso', valor: 1, inicio: '2030-11' },
+    ],
+  });
+  return db;
+}
+
+test('view mensal projeta avulso, parcelas e fixos, atravessando o ano', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const total = m => repo.mensal(db, m).reduce((t, i) => t + i.valor, 0);
+  assert.deepStrictEqual(repo.meses(db).map(total), [1, 100, 110, 10, 10]);
+  assert.deepStrictEqual(repo.mensal(db, '2031-01').map(i => i.parcela ?? null), [3, null]);
+  assert.strictEqual(repo.categorias(db).length, 2); // 'x' e 'X' são a mesma
+});
+
+test('banco recusa dado inválido, mesmo depois de exportar', async () => {
+  const db = await bancoTeste();
+  db.exportar();
+  const inserir = (campos, valores) => () =>
+    db.run(`INSERT INTO lancamento(conta_id,categoria_id,descricao,inicio,${campos}) VALUES(${valores})`);
+  assert.throws(inserir('valor', "1,1,'a','2030-11',-5"));
+  assert.throws(inserir('valor', "99,1,'a','2030-11',5"));
+  assert.throws(inserir('valor,parc_ini,parc_total', "1,1,'a','2030-11',5,4,3"));
+});
+
+test('limite do cartão e andamento das parcelas', async () => {
+  const { limiteCartao, parcelamento } = await mod('dominio/calculos.js');
+  const itens = [{ mes: '2031-01', valor: 300, tipo: 'Parcelado' }, { mes: '2031-02', valor: 300, tipo: 'Parcelado' },
+    { mes: '2031-02', valor: 50, tipo: 'Fixo' }];
+  const l = limiteCartao({ total: 1000, disponivel: 0, mesFatura: '2031-01', itens, mes: '2031-02' });
+  assert.deepStrictEqual([l.usado, l.naoDetalhado, l.liberado], [1000, 400, 600]);
+  const p = parcelamento({ valor: 100, inicio: '2031-01', parc_ini: 3, parc_total: 6 }, '2031-02');
+  assert.deepStrictEqual([p.pagas, p.restantes, p.saldo], [3, 3, 300]);
+});
+
+test('atualizar o esquema preserva os dados e permite encerrar um fixo', async () => {
+  const SQL = await require(path.join(app, 'vendor', 'sql-wasm.js'))({ locateFile: f => path.join(app, 'vendor', f) });
+  const { MIGRACOES } = await mod('db/schema.js');
+  const { criarBanco } = await mod('db/nucleo.js');
+  const antigo = new SQL.Database();
+  antigo.exec(MIGRACOES[0]);
+  antigo.exec(`PRAGMA user_version = 1;
+    INSERT INTO config VALUES('mes_inicial','2031-01'),('mes_final','2031-03');
+    INSERT INTO conta(id,nome,tipo) VALUES(1,'C','cartao');
+    INSERT INTO categoria VALUES(1,'x');
+    INSERT INTO lancamento(conta_id,categoria_id,descricao,valor,inicio,recorrente) VALUES(1,1,'fixo',10,'2031-01',1);`);
+  const db = criarBanco(SQL, antigo.export());
+  assert.strictEqual(db.migrar(), true);
+  db.run("UPDATE lancamento SET fim='2031-02'");
+  assert.deepStrictEqual(db.query('SELECT mes FROM v_mensal').map(r => r.mes), ['2031-01', '2031-02']);
+});
+
+test('simulador de compra e parcelamento encerrado', async () => {
+  const { simularCompra, parcelamento } = await mod('dominio/calculos.js');
+  const sobras = [{ mes: '2031-01', sobra: 100 }, { mes: '2031-02', sobra: 30 }];
+  const r = simularCompra(sobras, 150, 3, '2031-01');
+  assert.deepStrictEqual([r.valor, r.pior.mes, r.negativos, r.foraDoPeriodo], [50, '2031-02', 1, 1]);
+  const p = parcelamento({ valor: 100, inicio: '2031-01', parc_ini: 1, parc_total: 6, fim: '2031-02' }, '2031-01');
+  assert.strictEqual(p.restantes, 2);
+});
+
+test('caixa previsto ignora o salário já recebido e as contas pagas', async () => {
+  const { previsaoCaixa } = await mod('dominio/calculos.js');
+  const proventos = [{ id: 1, valor: 1000, recorrente: 1 }, { id: 2, valor: 200, recorrente: 0 }];
+  const itens = [{ conta_id: 9, conta_tipo: 'folha', valor: 300 }, { conta_id: 1, conta_tipo: 'cartao', valor: 50 },
+    { conta_id: 2, conta_tipo: 'outro', valor: 70 }];
+  const base = { saldo: 100, proventos, itens };
+  assert.strictEqual(previsaoCaixa({ ...base, recebidos: new Set([1]), pagas: new Set([1]) }).previsto, 230);
+  assert.strictEqual(previsaoCaixa({ ...base, recebidos: new Set(), pagas: new Set() }).previsto, 880);
+});
+
+test('marcar e desmarcar pago devolve o saldo', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  repo.informarSaldo(db, 1000, '2030-11-01');
+  repo.alternarPago(db, 1, '2030-11', 300);
+  assert.strictEqual(repo.saldo(db).valor, 700);
+  repo.alternarPago(db, 1, '2030-11', 999);
+  assert.strictEqual(repo.saldo(db).valor, 1000);
+});
+
+test('CSV: fatura do Nubank, extrato com saídas negativas e parcelas', async () => {
+  const { lerCsv } = await mod('dominio/csv.js');
+  const fatura = 'date,title,amount\n2031-01-02,"Loja, Centro - Parcela 2/10",36.08\n2031-01-03,Pagamento recebido,-500.00\n2031-01-04,Cafe,7.50\n';
+  assert.deepStrictEqual(lerCsv(fatura), [
+    { descricao: 'Loja, Centro', valor: 3608, parc_ini: 2, parc_total: 10 },
+    { descricao: 'Cafe', valor: 750, parc_ini: null, parc_total: null }]);
+  const extrato = 'Data;Histórico;Valor\n01/01/2031;Mercado;-1.234,56\n02/01/2031;Salario;900,00\n03/01/2031;Onibus;-5,00\n';
+  assert.deepStrictEqual(lerCsv(extrato).map(x => x.valor), [123456, 500]);
+  assert.deepStrictEqual(lerCsv('a,b\n1,2'), []);
+});
+
+test('objetivo, soma no campo de valor e calendário', async () => {
+  const { planoObjetivo } = await mod('dominio/calculos.js');
+  const { centavos } = await mod('ui/formato.js');
+  const { gerarIcs } = await mod('dominio/ics.js');
+  const p = planoObjetivo({ alvo: 1000, guardado: 100, prazo: '2031-03' }, '2031-01');
+  assert.deepStrictEqual([p.falta, p.meses, p.porMes], [900, 3, 300]);
+  assert.strictEqual(centavos('12+8,50'), 2050);
+  assert.ok(Number.isNaN(centavos('12+x')));
+  assert.match(gerarIcs([{ id: 'a', data: '2031-01-10', titulo: 'Vence X: R$ 1,00' }]), /DTSTART;VALUE=DATE:20310110[\s\S]*R\$ 1\\,00/);
+});
+
+test('pagamento por item: não conta de novo e respeita o saldo anterior', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const { emAberto } = await mod('dominio/calculos.js');
+  const [item] = repo.mensal(db, '2030-11');
+  repo.informarSaldo(db, 500, '2030-11-01');
+  repo.alternarItemPago(db, item.id, '2030-11', item.valor);
+  assert.strictEqual(repo.saldo(db).valor, 500 - item.valor);
+  repo.jaEstavaNoSaldo(db, 'item', item.id, '2030-11');
+  assert.strictEqual(repo.saldo(db).valor, 500);
+  assert.strictEqual(emAberto(repo.mensal(db, '2030-11'), new Set(), repo.itensPagos(db, '2030-11')).length, 0);
+  repo.alternarItemPago(db, item.id, '2030-11', item.valor); // desmarcar não mexe no saldo
+  assert.strictEqual(repo.saldo(db).valor, 500);
+});
+
+test('pacote de dados: corrige, marca pago sem mexer no saldo e só entra uma vez', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const { aplicarPacote } = await mod('db/pacote.js');
+  const pacote = {
+    formato: 'financas-pacote', versao: 1, id: 't1',
+    remover: [{ conta: 'C', descricao: 'avulso' }],
+    atualizar: [{ onde: { conta: 'C', descricao: 'fixo' }, mudar: { inicio: '2030-11', conta_id: 999 } }],
+    lancamentos: [{ conta: 'C', categoria: 'z', descricao: 'novo', valor: 7, inicio: '2030-11' }],
+    pagas: [{ conta: 'C', mes: '2030-11' }],
+    movimentos: [{ data: '2030-11-02', origem: 'C', descricao: 'novo', categoria: 'z', tipo: 'gasto', valor: -7 }],
+    saldo: { valor: 500, data: '2030-11-03' },
+  };
+  assert.deepStrictEqual(aplicarPacote(db, pacote), { novos: 1, atualizados: 1, removidos: 1, movimentos: 1 });
+  assert.strictEqual(repo.saldo(db).valor, 500);
+  assert.strictEqual(repo.contasPagas(db, '2030-11').size, 1);
+  assert.strictEqual(repo.movimentos(db).length, 1);
+  assert.throws(() => aplicarPacote(db, pacote), /já foi importado/);
+  assert.throws(() => aplicarPacote(db, { formato: 'outro' }), /não é um pacote/);
+});
+
+test('resumo de gastos reais ignora faturas, estornos e transferências', async () => {
+  const { resumoGastos } = await mod('dominio/calculos.js');
+  const m = (data, tipo, valor, categoria = 'a', descricao = 'x') => ({ data, tipo, valor, categoria, descricao });
+  const r = resumoGastos([m('2030-11-10', 'gasto', -300), m('2030-11-09', 'fatura', -999), m('2030-11-01', 'gasto', -100, 'b')], 30);
+  assert.deepStrictEqual([r.total, r.dias, r.porDia, r.categorias[0]], [400, 10, 40, ['a', 300]]);
+});
+
+test('cobrança por vez: preço x quantidade, com ajuste em um só mês', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const fixo = repo.mensal(db, '2031-01').find(i => i.descricao === 'fixo');
+  repo.atualizar(db, 'lancamento', fixo.id, { qtd: 4 });
+  repo.definirQuantidade(db, fixo.id, '2031-02', 3);
+  const de = m => repo.mensal(db, m).find(i => i.id === fixo.id);
+  assert.deepStrictEqual([de('2031-01').valor, de('2031-02').valor, de('2031-02').qtd, de('2031-03').valor], [40, 30, 3, 40]);
+  assert.strictEqual(repo.mensal(db, '2030-11')[0].qtd, null);
+});
+
+test('agenda ordena por data a partir de hoje, soma o saldo e acha o aperto', async () => {
+  const { agenda, folga } = await import('../app/js/dominio/agenda.js');
+  const contas = [{ id: 1, nome: 'Cartão', tipo: 'cartao', dia_vence: 10 }, { id: 2, nome: 'Folha', tipo: 'folha' }, { id: 3, nome: 'Pix', tipo: 'outro' }];
+  const vazio = { pagas: new Set(), itensPagos: new Set(), recebidos: new Set() };
+  const eventos = agenda({ hoje: '2026-12-13', saldo: 100, contas, meses: [
+    { mes: '2027-01', ...vazio,
+      receitas: [{ id: 1, descricao: 'Salário', valor: 1000, recorrente: 1, dia: 4 }],
+      itens: [{ id: 1, conta_id: 1, conta_tipo: 'cartao', valor: 600 }, { id: 2, conta_id: 2, conta_tipo: 'folha', valor: 200 },
+        { id: 3, conta_id: 3, conta_tipo: 'outro', valor: 100, descricao: 'Aluguel' }] },
+  ] });
+  assert.deepEqual(eventos.map(e => [e.data, e.valor, e.saldo]), [['2027-01-04', 800, 900], ['2027-01-04', -100, 800], ['2027-01-10', -600, 200]]);
+  const f = folga(eventos, '2026-12-13', 100);
+  // 100 precisam durar 22 dias até o salário; depois dele, 200 até 10/01
+  assert.equal(f.entrada, '2027-01-04');
+  assert.equal(f.agora.porDia, 4);
+  assert.equal(f.depois.porDia, 7);
+});

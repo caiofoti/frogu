@@ -1,0 +1,28 @@
+/* Impressão em página do tamanho de um celular. Na tela o relatório não aparece. */
+@media screen { #relatorio { display: none; } }
+
+@media print {
+  @page { size: 100mm 200mm; margin: 7mm 6mm; }
+  html, body { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  body > *:not(#relatorio) { display: none !important; }
+  #relatorio { display: block; color: #1a1420; font: 9pt/1.4 Montserrat, sans-serif; font-variant-numeric: tabular-nums; }
+  #relatorio header { display: flex; align-items: center; gap: 10px; padding: 0 0 8px; }
+  #relatorio header img { width: 52px; height: 52px; object-fit: contain; }
+  #relatorio h1 { font-size: 16pt; }
+  #relatorio section { margin-top: 12px; border: 0; padding: 0; }
+  #relatorio header { border: 0; }
+  #relatorio h1 { visibility: visible; }
+  #relatorio th { color: #6b6275; font-weight: 600; }
+  #relatorio h2 { font-size: 11pt; border-bottom: 2px solid #3d1c5c; padding-bottom: 2px; margin-bottom: 4px; break-after: avoid; }
+  #relatorio h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 9pt; background: #efe9f4; padding: 3px 5px; margin-top: 6px; break-after: avoid; print-color-adjust: exact; }
+  #relatorio table { width: 100%; border-collapse: collapse; }
+  #relatorio thead { display: none; }
+  #relatorio thead:has(th:nth-child(3)) { display: table-header-group; }
+  #relatorio th, #relatorio td { text-align: right; padding: 2px 3px; border-bottom: 1px solid #e3dde9; vertical-align: top; }
+  #relatorio th:first-child, #relatorio td:first-child { text-align: left; }
+  #relatorio tr { break-inside: avoid; }
+  #relatorio small { color: #6b6275; font-size: 7.5pt; }
+  #relatorio ul { padding-left: 14px; }
+  #relatorio .total { text-align: right; margin-top: 3px; }
+  #relatorio .neg { color: #b00020; }
+}

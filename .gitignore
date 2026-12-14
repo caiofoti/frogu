@@ -1,0 +1,12 @@
+# dados pessoais nunca vão para o repositório
+app/dados/
+dados-privados/
+*.sqlite
+*.db
+*.pdf
+*.zip
+*.csv
+# logos de terceiros (marcas registradas): só na sua máquina
+app/icons/marcas/*.jpg
+app/icons/marcas/*.png
+dist/

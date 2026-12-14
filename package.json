@@ -1,0 +1,6 @@
+{
+  "name": "frogu",
+  "private": true,
+  "scripts": { "start": "node server.js",
+    "publicar": "node publicar.js", "test": "node --test testes/regras.test.js" }
+}

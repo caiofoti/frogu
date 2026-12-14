@@ -1,0 +1,73 @@
+// Persistência no IndexedDB, carga inicial e backup.
+import { criarBanco } from './nucleo.js';
+import { semear } from './semente.js';
+import { aplicarPacote } from './pacote.js';
+import { MIGRACOES } from './schema.js';
+import { ARMAZENAMENTO, DADOS_INICIAIS } from '../config.js';
+
+let SQL, atual;
+
+function idb(modo, fn) {
+  const { nome, loja } = ARMAZENAMENTO;
+  return new Promise((ok, falha) => {
+    const open = indexedDB.open(nome, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(loja);
+    open.onerror = () => falha(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction(loja, modo);
+      const req = fn(tx.objectStore(loja));
+      tx.oncomplete = () => { open.result.close(); ok(req.result); };
+      tx.onerror = tx.onabort = () => { open.result.close(); falha(tx.error); };
+    };
+  });
+}
+
+export const banco = () => atual;
+// quando uma janela grava, as outras recarregam para não sobrescrever com dados antigos
+const janelas = globalThis.BroadcastChannel && new BroadcastChannel(ARMAZENAMENTO.nome);
+if (janelas) janelas.onmessage = () => location.reload();
+
+export async function salvar() {
+  await idb('readwrite', s => s.put(atual.exportar(), ARMAZENAMENTO.chave));
+  janelas?.postMessage('gravou');
+}
+
+/** Executa uma escrita em transação e persiste. */
+export async function gravar(fn) {
+  atual.transacao(() => fn(atual));
+  await salvar();
+}
+
+export async function abrir() {
+  SQL = await initSqlJs({ locateFile: f => `vendor/${f}` });
+  const salvo = await idb('readonly', s => s.get(ARMAZENAMENTO.chave));
+  atual = criarBanco(SQL, salvo);
+  // cópia de segurança antes de mudar o esquema
+  const versao = atual.um('PRAGMA user_version').user_version;
+  if (salvo && versao < MIGRACOES.length)
+    await idb('readwrite', s => s.put(salvo, `${ARMAZENAMENTO.chave}-antes-v${versao}`));
+  const mudou = atual.migrar();
+  if (!salvo) {
+    const resposta = await fetch(DADOS_INICIAIS).catch(() => null);
+    semear(atual, resposta?.ok ? await resposta.json() : {});
+  }
+  if (mudou || !salvo) await salvar();
+}
+
+export const exportar = () => atual.exportar();
+
+export async function importar(bytes) {
+  const novo = criarBanco(SQL, bytes);
+  novo.migrar();
+  novo.query('SELECT * FROM v_mensal LIMIT 1'); // falha se não for um backup deste app
+  atual = novo;
+  await salvar();
+}
+
+/** Aplica um pacote de dados, guardando antes uma cópia do banco. */
+export async function importarPacote(pacote) {
+  await idb('readwrite', s => s.put(atual.exportar(), `${ARMAZENAMENTO.chave}-antes-do-pacote`));
+  const resumo = aplicarPacote(atual, pacote);
+  await salvar();
+  return resumo;
+}
