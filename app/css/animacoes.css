@@ -6,7 +6,6 @@
   .entrando .fluxo i { animation: crescer-x var(--lento) var(--curva) backwards; animation-delay: calc(var(--n) * 70ms + .1s); }
   .entrando .colunas .col i { animation: crescer-y var(--lento) var(--curva) backwards; animation-delay: calc(var(--n) * 12ms); }
   .entrando .pilha { animation: crescer-y var(--lento) var(--curva) backwards; animation-delay: calc(var(--n) * 35ms); }
-  .entrando .curva .area { animation: revelar .9s var(--curva) .1s backwards; }
 
   .check[aria-pressed="true"] { animation: estalo .3s var(--curva); }
   details[open] > .lista { animation: descer var(--rapido) var(--curva); }
@@ -28,6 +27,5 @@
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes crescer-x { from { transform: scaleX(0); } }
 @keyframes crescer-y { from { transform: scaleY(0); } }
-@keyframes revelar { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px -6px -6px 0); } }
 @keyframes estalo { 50% { scale: 1.25; } }
 @keyframes festa { 0% { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1.1; } 40% { scale: 1; rotate: -4deg; } 55% { rotate: 4deg; } 75% { opacity: 1; rotate: 0deg; } 100% { opacity: 0; scale: .9; translate: -50% -70%; } }

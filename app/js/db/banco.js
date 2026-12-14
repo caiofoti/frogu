@@ -3,7 +3,9 @@ import { criarBanco } from './nucleo.js';
 import { semear } from './semente.js';
 import { aplicarPacote } from './pacote.js';
 import { MIGRACOES } from './schema.js';
-import { ARMAZENAMENTO, DADOS_INICIAIS } from '../config/app.js';
+import { cobrirPeriodo, inserir } from './repositorio.js';
+import { mesDeHoje, somarMeses } from '../dominio/meses.js';
+import { ARMAZENAMENTO, DADOS_INICIAIS, HORIZONTE_PADRAO } from '../config/app.js';
 
 let SQL, atual;
 
@@ -51,7 +53,22 @@ export async function abrir() {
     const resposta = await fetch(DADOS_INICIAIS).catch(() => null);
     semear(atual, resposta?.ok ? await resposta.json() : {});
   }
-  if (mudou || !salvo) await salvar();
+  const mes = mesDeHoje();
+  let estendeu;
+  atual.transacao(() => { estendeu = cobrirPeriodo(atual, mes, somarMeses(mes, HORIZONTE_PADRAO)); });
+  if (mudou || estendeu || !salvo) await salvar();
+}
+
+/** Volta a um banco vazio, guardando antes uma cópia do atual. */
+export async function apagarTudo() {
+  await idb('readwrite', s => s.put(atual.exportar(), `${ARMAZENAMENTO.chave}-antes-de-apagar`));
+  // pacotes já aplicados continuam marcados, senão voltariam a preencher o banco vazio
+  const aplicados = atual.query("SELECT chave, valor FROM config WHERE chave LIKE 'pacote:%'");
+  atual = criarBanco(SQL);
+  atual.migrar();
+  semear(atual, {});
+  atual.transacao(() => aplicados.forEach(c => inserir(atual, 'config', c)));
+  await salvar();
 }
 
 export const exportar = () => atual.exportar();

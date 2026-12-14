@@ -1,4 +1,4 @@
-import { indiceMes } from './meses.js';
+import { indiceMes, somarMeses } from './meses.js';
 
 export const soma = l => l.reduce((t, x) => t + x.valor, 0);
 export const agrupar = (l, chave) => l.reduce((o, x) => ((o[x[chave]] = (o[x[chave]] || 0) + x.valor), o), {});
@@ -52,31 +52,39 @@ export function planoObjetivo({ alvo, guardado, prazo }, mesAtual) {
 export const emAberto = (itens, pagas, itensPagos = new Set()) =>
   semFolha(itens).filter(i => !pagas.has(i.conta_id) && !itensPagos.has(i.id));
 
-/** Gasto real na janela que termina no movimento mais recente. Só conta o tipo "gasto". */
-export function resumoGastos(movimentos, janela = 30) {
-  const dia = d => Date.parse(`${d}T00:00:00Z`) / 864e5;
-  const fim = Math.max(...movimentos.map(m => dia(m.data)));
-  const itens = movimentos.filter(m => m.tipo === 'gasto' && fim - dia(m.data) < janela);
-  const dias = itens.length ? fim - Math.min(...itens.map(m => dia(m.data))) + 1 : 0;
-  const total = -soma(itens);
-  const top = chave => Object.entries(agrupar(itens, chave)).map(([k, v]) => [k, -v]).sort((a, b) => b[1] - a[1]);
-  return { itens, total, dias, porDia: dias ? Math.round(total / dias) : 0, categorias: top('categoria'), lugares: top('descricao') };
-}
 
-/** Total gasto em cada um dos últimos `janela` dias até o movimento mais recente. */
-export function gastosPorDia(movimentos, janela = 30) {
-  if (!movimentos.length) return [];
-  const DIA = 864e5;
-  const fim = Math.max(...movimentos.map(m => Date.parse(`${m.data}T00:00:00Z`)));
-  const porData = agrupar(movimentos.filter(m => m.tipo === 'gasto'), 'data');
-  return Array.from({ length: janela }, (_, i) => {
-    const data = new Date(fim - (janela - 1 - i) * DIA).toISOString().slice(0, 10);
-    return { data, valor: -(porData[data] ?? 0) };
-  });
-}
 
 /** Parcelamentos abertos a partir de `mes`, do que termina antes para o que termina depois. */
 export function parcelasAbertas(lancamentos, mes) {
   return lancamentos.filter(l => l.parc_total).map(l => ({ ...l, ...parcelamento(l, mes) }))
     .filter(l => l.restantes > 0).sort((a, b) => a.fim - b.fim || b.valor - a.valor);
+}
+
+const diasNoMes = mes => new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate();
+
+/**
+ * Compras de um mês. Fatura, estorno e transferência não são consumo.
+ * A média considera os dias já passados (ou o mês inteiro, se ele acabou).
+ */
+export function gastosDoMes(movimentos, mes, hoje) {
+  const itens = movimentos.filter(m => m.tipo === 'gasto' && m.data.startsWith(mes));
+  const dias = mes === hoje.slice(0, 7) ? Number(hoje.slice(8)) : diasNoMes(mes);
+  const somar = chave => Object.entries(agrupar(itens, chave)).map(([nome, v]) => [nome, -v]).sort((a, b) => b[1] - a[1]);
+  const total = -soma(itens), porData = agrupar(itens, 'data');
+  return {
+    itens, total, dias, porDia: Math.round(total / dias), categorias: somar('categoria'), lugares: somar('descricao'),
+    miudezas: -soma(itens.filter(m => -m.valor <= 2000)),
+    serie: Array.from({ length: dias }, (_, i) => {
+      const data = `${mes}-${String(i + 1).padStart(2, '0')}`;
+      return { data, valor: -(porData[data] ?? 0) };
+    }),
+  };
+}
+
+/** Mês em que uma compra no cartão é paga, pelos dias de fechamento e vencimento. */
+export function mesDoPagamento(data, { tipo, dia_fecha, dia_vence } = {}) {
+  const mes = data.slice(0, 7);
+  if (tipo !== 'cartao' || !dia_fecha || !dia_vence) return mes;
+  const fecha = Number(data.slice(8)) > dia_fecha ? somarMeses(mes, 1) : mes;
+  return dia_vence > dia_fecha ? fecha : somarMeses(fecha, 1);
 }

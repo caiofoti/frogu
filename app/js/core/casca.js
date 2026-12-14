@@ -17,6 +17,7 @@ export function montarCasca(telas) {
   $('#tema').innerHTML = icone('tema');
   $('#privado').innerHTML = icone('olho');
   $('#engrenagem').innerHTML = icone('ajustes');
+  $('#pdf').innerHTML = icone('relatorio');
 }
 
 export function atualizarCasca(tela, estado) {

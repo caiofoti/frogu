@@ -12,7 +12,7 @@ export const simulador = meses => secao({ titulo: 'Posso comprar?', ordem: 2, ex
     <fieldset><legend>1º pagamento</legend>${escolhaMes('inicio', meses, meses[1] ?? meses[0])}</fieldset></form>
     <p class="veredito" aria-live="polite"></p>` });
 
-export function ligarSimulador(raiz, base) {
+export function ligarSimulador(raiz, base, porDia) {
   const form = raiz.querySelector('#simulador'), saida = raiz.querySelector('.veredito');
   if (!form) return;
   form.addEventListener('submit', e => e.preventDefault());
@@ -21,8 +21,10 @@ export function ligarSimulador(raiz, base) {
     if (!total || !Number.isInteger(n) || n < 1) { saida.textContent = ''; return; }
     const r = simularCompra(base, total, n, form.elements.inicio.value);
     saida.className = `veredito ${r.negativos ? 'nao' : 'sim'}`;
+    const dias = porDia ? Math.ceil(total / porDia) : 0;
     saida.innerHTML = `<strong>${r.negativos ? `Não cabe: ${r.negativos} mês(es) no vermelho.` : 'Cabe.'}</strong>
       ${n}x de <b>${brl(r.valor)}</b>. Pior mês: ${nomeMes(r.pior.mes)}, sobraria ${brl(r.pior.sobra)}.
+      ${dias ? `Custa o mesmo que <b>${dias} ${dias === 1 ? 'dia' : 'dias'}</b> do seu limite diário.` : ''}
       ${r.foraDoPeriodo ? ` ${r.foraDoPeriodo} parcela(s) ficam fora do período.` : ''}`;
   });
 }

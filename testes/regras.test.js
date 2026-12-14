@@ -99,8 +99,8 @@ test('CSV: fatura do Nubank, extrato com saídas negativas e parcelas', async ()
   const { lerCsv } = await mod('dominio/csv.js');
   const fatura = 'date,title,amount\n2031-01-02,"Loja, Centro - Parcela 2/10",36.08\n2031-01-03,Pagamento recebido,-500.00\n2031-01-04,Cafe,7.50\n';
   assert.deepStrictEqual(lerCsv(fatura), [
-    { descricao: 'Loja, Centro', valor: 3608, parc_ini: 2, parc_total: 10 },
-    { descricao: 'Cafe', valor: 750, parc_ini: null, parc_total: null }]);
+    { descricao: 'Loja, Centro', valor: 3608, parc_ini: 2, parc_total: 10, data: '2031-01-02' },
+    { descricao: 'Cafe', valor: 750, parc_ini: null, parc_total: null, data: '2031-01-04' }]);
   const extrato = 'Data;Histórico;Valor\n01/01/2031;Mercado;-1.234,56\n02/01/2031;Salario;900,00\n03/01/2031;Onibus;-5,00\n';
   assert.deepStrictEqual(lerCsv(extrato).map(x => x.valor), [123456, 500]);
   assert.deepStrictEqual(lerCsv('a,b\n1,2'), []);
@@ -153,11 +153,38 @@ test('pacote de dados: corrige, marca pago sem mexer no saldo e só entra uma ve
   assert.throws(() => aplicarPacote(db, { formato: 'outro' }), /não é um pacote/);
 });
 
-test('resumo de gastos reais ignora faturas, estornos e transferências', async () => {
-  const { resumoGastos } = await mod('dominio/calculos.js');
+test('gastos do mês ignoram faturas e outros meses, com média pelos dias passados', async () => {
+  const { gastosDoMes } = await mod('dominio/calculos.js');
   const m = (data, tipo, valor, categoria = 'a', descricao = 'x') => ({ data, tipo, valor, categoria, descricao });
-  const r = resumoGastos([m('2030-11-10', 'gasto', -300), m('2030-11-09', 'fatura', -999), m('2030-11-01', 'gasto', -100, 'b')], 30);
-  assert.deepStrictEqual([r.total, r.dias, r.porDia, r.categorias[0]], [400, 10, 40, ['a', 300]]);
+  const movimentos = [m('2030-11-10', 'gasto', -300), m('2030-11-09', 'fatura', -999), m('2030-11-01', 'gasto', -100, 'b'), m('2030-10-31', 'gasto', -50)];
+  const r = gastosDoMes(movimentos, '2030-11', '2030-11-10');
+  assert.deepStrictEqual([r.total, r.dias, r.porDia, r.categorias[0], r.serie.length], [400, 10, 40, ['a', 300], 10]);
+  assert.strictEqual(gastosDoMes(movimentos, '2030-10', '2030-11-10').dias, 31);
+});
+
+test('compra no cartão cai na fatura certa', async () => {
+  const { mesDoPagamento } = await mod('dominio/calculos.js');
+  const cartao = { tipo: 'cartao', dia_fecha: 3, dia_vence: 10 };
+  assert.strictEqual(mesDoPagamento('2030-12-02', cartao), '2030-12');
+  assert.strictEqual(mesDoPagamento('2030-12-04', cartao), '2031-01');
+  assert.strictEqual(mesDoPagamento('2030-12-04', { tipo: 'cartao', dia_fecha: 28, dia_vence: 8 }), '2031-01');
+  assert.strictEqual(mesDoPagamento('2030-12-30', { tipo: 'outro' }), '2030-12');
+});
+
+test('excluir compra paga devolve o saldo, e desfazer tira de novo', async () => {
+  const db = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const [item] = repo.mensal(db, '2030-11');
+  repo.informarSaldo(db, 500, '2030-11-01');
+  repo.inserir(db, 'movimento', { data: '2030-11-01', origem: 'C', descricao: 'avulso', categoria_id: 1, tipo: 'gasto', valor: -1, lancamento_id: item.id });
+  repo.alternarItemPago(db, item.id, '2030-11', item.valor);
+  repo.atualizar(db, 'lancamento', item.id, { valor: 21 });
+  repo.sincronizarCompra(db, item.id);
+  assert.deepStrictEqual([repo.saldo(db).valor, repo.movimentos(db)[0].valor], [479, -21]);
+  const copia = repo.removerLancamento(db, item.id);
+  assert.deepStrictEqual([repo.saldo(db).valor, repo.movimentos(db).length], [500, 0]);
+  repo.restaurarLancamento(db, copia);
+  assert.deepStrictEqual([repo.saldo(db).valor, repo.movimentos(db).length], [479, 1]);
 });
 
 test('cobrança por vez: preço x quantidade, com ajuste em um só mês', async () => {

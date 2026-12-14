@@ -22,8 +22,7 @@ export function semear(db, dados) {
     // sem carga própria: categorias e as contas que todo mundo tem
     if (!dados.contas?.length) {
       for (const { nome } of CATEGORIAS) idCategoria(db, nome);
-      inserir(db, 'conta', { nome: 'Pix', tipo: 'outro', cor: 3 });
-      inserir(db, 'conta', { nome: 'Folha', tipo: 'folha', cor: 0 });
+      inserir(db, 'conta', { nome: 'Pix e dinheiro', tipo: 'outro', cor: 3 });
     }
   });
 }

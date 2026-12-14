@@ -2,13 +2,14 @@
 import * as repo from '../../db/repositorio.js';
 import { semFolha, soma, balanco } from '../../dominio/calculos.js';
 import { nomeMes, mesCurto, mesDeHoje } from '../../dominio/meses.js';
-import { sobras } from '../../servicos/projecao.js';
+import { sobras, proximos } from '../../servicos/projecao.js';
 import { caixaDoMes } from '../../servicos/sobra.js';
 import { brl, num } from '../../ui/formato.js';
 import { coluna, secao, botao } from '../../ui/componentes.js';
 import { pilhas } from '../../ui/graficos.js';
 import { recado } from '../../ui/mascote.js';
 import { parcelas } from './parcelas.js';
+import { recorrentes } from './recorrentes.js';
 import { simulador, ligarSimulador } from './simulador.js';
 import { objetivos, acoesObjetivo, formulariosObjetivo } from './objetivos.js';
 import { acoesTabela } from './tabela.js';
@@ -22,10 +23,10 @@ function linhaDoMes(db, mes) {
   return { ...base, entra: p.aReceber, sai: p.aPagar, sobra: p.previsto, atual: true };
 }
 
-function grafico(dados, contas) {
-  const usadas = contas.filter(c => dados.some(d => d.itens.some(i => i.conta_id === c.id)));
+/** Uma medida só: quanto das entradas já está comprometido em cada mês. */
+function grafico(dados) {
   return pilhas(dados.slice(0, 12).map(d => ({ mes: d.mes, rotulo: mesCurto(d.mes), titulo: nomeMes(d.mes), marca: d.liquido,
-    partes: usadas.map(c => ({ nome: c.nome, cor: c.cor, valor: soma(semFolha(d.itens).filter(i => i.conta_id === c.id)) })) })), usadas);
+    partes: [{ nome: 'Contas', cor: 1, valor: soma(semFolha(d.itens)) }] })), [{ nome: 'Contas já assumidas', cor: 1 }]);
 }
 
 function tabela(dados) {
@@ -55,15 +56,14 @@ export default {
     const dados = lista.map(m => linhaDoMes(db, m));
     if (!dados.some(d => d.liquido || d.itens.length))
       return coluna(secao({ titulo: 'Próximos meses', corpo: recado('mapa', 'Lance o salário e as contas para ver os próximos meses.') }));
-    const contas = repo.contas(db).filter(c => c.tipo !== 'folha');
     return coluna(
-      secao({ titulo: 'Contas por mês', ordem: 1, corpo: grafico(dados, contas) }),
+      secao({ titulo: 'Quanto do que entra já tem destino', ordem: 1, corpo: grafico(dados) }),
       secao({ titulo: 'Mês a mês', ordem: 4, cresce: true,
         extra: botao('tabelaDinamica', 'Por categoria', { classe: 'pequeno' }), corpo: apertado(dados) + tabela(dados) }),
-    ) + coluna(simulador(lista), objetivos(db)) + coluna(parcelas(db));
+    ) + coluna(simulador(lista), objetivos(db, dados)) + coluna(parcelas(db), recorrentes(db));
   },
   depois(raiz, { db, meses: todos }) {
-    ligarSimulador(raiz, sobras(db, todos));
+    ligarSimulador(raiz, sobras(db, todos), proximos(db).folga?.seguro.porDia);
   },
   acoes: { ...acoesObjetivo, ...acoesTabela },
   formularios: { ...formulariosObjetivo },

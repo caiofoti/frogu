@@ -1,15 +1,28 @@
 // Objetivos de economia: quanto guardar por mês até o prazo.
 import * as repo from '../../db/repositorio.js';
 import { banco, gravar } from '../../db/banco.js';
-import { planoObjetivo } from '../../dominio/calculos.js';
-import { nomeMes, mesDeHoje } from '../../dominio/meses.js';
+import { planoObjetivo, semFolha, soma } from '../../dominio/calculos.js';
+import { nomeMes, mesDeHoje, somarMeses } from '../../dominio/meses.js';
 import { brl, num, esc, centavos } from '../../ui/formato.js';
 import { secao, barra, botao } from '../../ui/componentes.js';
 import { abrirCaixa, fecharCaixa, campo } from '../../ui/janela.js';
 import { recado } from '../../ui/mascote.js';
+import { MESES_RESERVA } from '../../config/app.js';
 import { avisar } from '../../ui/aviso.js';
 
-export function objetivos(db) {
+const NOME_RESERVA = 'Reserva';
+
+/** Quantos meses de contas o caixa previsto para o fim deste mês pagaria se a renda parasse. */
+function folego(db, dados) {
+  const [atual, ...futuros] = dados;
+  const media = soma(futuros.slice(0, 3).map(d => ({ valor: soma(semFolha(d.itens)) }))) / Math.min(3, futuros.length);
+  if (!atual?.atual || !media) return '';
+  const meses = Math.max(0, atual.sobra / media), tem = repo.objetivos(db).some(o => o.nome === NOME_RESERVA);
+  return `<p class="destaque-linha">Se a renda parasse, o caixa pagaria <b class="valor">${meses.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</b> ${meses < 2 ? 'mês' : 'meses'} de contas.</p>`
+    + (tem ? '' : botao('criarReserva', `Criar reserva de ${MESES_RESERVA} meses`, { classe: 'pequeno', dados: { alvo: Math.round(media * MESES_RESERVA) } }));
+}
+
+export function objetivos(db, dados) {
   const corpo = repo.objetivos(db).map(o => {
     const p = planoObjetivo(o, mesDeHoje());
     return `<div class="bloco clicavel" role="button" tabindex="0" data-acao="editarObjetivo" data-id="${o.id}">
@@ -17,7 +30,7 @@ export function objetivos(db) {
       <small class="valor">${!p.falta ? 'concluído' : p.vencido ? `prazo vencido, faltam ${brl(p.falta)}` : `${brl(p.porMes)} por mês até ${nomeMes(o.prazo)}`}</small></div>`;
   }).join('');
   return secao({ titulo: 'Objetivos', ordem: 5, extra: botao('novoObjetivo', 'Novo', { classe: 'pequeno' }),
-    corpo: (repo.objetivos(db).some(o => o.guardado >= o.alvo) ? recado('rico', 'Objetivo alcançado!') : '')
+    corpo: folego(db, dados) + (repo.objetivos(db).some(o => o.guardado >= o.alvo) ? recado('rico', 'Objetivo alcançado!') : '')
       + (corpo || '<p class="nota">Uma reserva, uma viagem, uma compra à vista.</p>') });
 }
 
@@ -31,6 +44,9 @@ function formulario(o) {
 }
 
 export const acoesObjetivo = {
+  async criarReserva(_, { alvo }) {
+    await gravar(db => repo.inserir(db, 'objetivo', { nome: NOME_RESERVA, alvo: Number(alvo), guardado: 0, prazo: somarMeses(mesDeHoje(), 12) }));
+  },
   novoObjetivo() { formulario(); return false; },
   editarObjetivo(_, { id }) { formulario(repo.registro(banco(), 'objetivo', Number(id))); return false; },
   async excluirObjetivo(_, { id }) {

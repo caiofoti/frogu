@@ -1,11 +1,14 @@
 // Janelas (folhas) de criação e edição, disponíveis em qualquer tela.
 import * as repo from '../../db/repositorio.js';
-import { gravar } from '../../db/banco.js';
+import { banco, gravar } from '../../db/banco.js';
 import { nomeMes, somarMeses } from '../../dominio/meses.js';
+import { mesDoPagamento } from '../../dominio/calculos.js';
+import { hojeIso } from '../../servicos/projecao.js';
 import { esc, brl, centavos } from '../../ui/formato.js';
 import { escolha, escolhaMes } from '../../ui/componentes.js';
 import { avatarConta } from '../../ui/avatar.js';
-import { abrirCaixa, fecharCaixa, campoValor } from '../../ui/janela.js';
+import { avisar } from '../../ui/aviso.js';
+import { abrirCaixa, fecharCaixa, campoValor, campo } from '../../ui/janela.js';
 
 const caixa = () => document.querySelector('#editor');
 
@@ -15,13 +18,15 @@ export function abrirEditor(db, { mes, meses }, id = null) {
   const contas = repo.contas(db);
   if (!contas.length) return alert('Crie uma conta em Ajustes para começar.');
   const emAndamento = e && tipo !== 'avulso' && mes > e.inicio && (!e.fim || mes <= e.fim);
+  const hoje = hojeIso(), conta = contas.find(c => c.id === e?.conta_id) ?? contas[0];
+  const inicio = e?.inicio ?? mesDoPagamento(hoje, conta);
 
   abrirCaixa(e ? 'Editar gasto' : 'Novo gasto', `
     <form data-form="lancamento" data-id="${e?.id ?? ''}" data-mes="${mes}">
       ${campoValor('valor', e?.valor, 'Valor')}
       <input class="grande" name="descricao" required value="${esc(e?.descricao)}" placeholder="O que foi?" data-sugerir ${e ? '' : 'autofocus'}>
 
-      <fieldset><legend>Pagou com</legend>${escolha('conta_id', contas.map(c => [c.id, c.nome, avatarConta(c)]), e?.conta_id ?? contas[0].id, 'chips')}</fieldset>
+      <fieldset><legend>Pagou com</legend>${escolha('conta_id', contas.map(c => [c.id, c.nome, avatarConta(c)]), conta.id, 'chips', 'data-conta')}</fieldset>
 
       <fieldset><legend>Categoria</legend>
         <div class="chips">${repo.categorias(db).map(c => `<button type="button" data-preenche="categoria">${esc(c)}</button>`).join('')}</div>
@@ -44,7 +49,9 @@ export function abrirEditor(db, { mes, meses }, id = null) {
         <p class="previa" id="previa"></p>
       </div>
 
-      <fieldset><legend>Quando paga</legend>${escolhaMes('inicio', meses, e?.inicio ?? mes)}</fieldset>
+      ${e ? '' : `<div class="parc" data-so="avulso">${campo('Quando foi', 'data', hoje, 'type="date" required')}
+        <label class="marcar" data-pago ${conta.tipo === 'outro' ? '' : 'hidden'}><input type="checkbox" name="paguei" ${conta.tipo === 'outro' ? 'checked' : ''}> Já saiu da minha conta</label></div>`}
+      <details class="quando" ${e ? 'open' : ''}><summary>Paga em <b data-paga>${nomeMes(inicio)}</b></summary>${escolhaMes('inicio', meses, inicio)}</details>
       ${emAndamento && e.recorrente ? `<label class="marcar"><input type="checkbox" name="daqui"> Mudar só de ${nomeMes(mes)} em diante</label>` : ''}
       <div class="fixo"><button class="prim">${e ? 'Salvar' : 'Adicionar'}</button></div>
     </form>
@@ -52,8 +59,23 @@ export function abrirEditor(db, { mes, meses }, id = null) {
       <button data-acao="duplicar" data-id="${e.id}">Duplicar</button>
       ${emAndamento ? `<button data-acao="encerrar" data-id="${e.id}">Encerrar em ${nomeMes(somarMeses(mes, -1))}</button>` : ''}
       <button data-acao="excluir" data-id="${e.id}" class="alerta">Excluir</button></div>` : ''}`);
-  caixa().querySelector('[name=inicio]:checked')?.parentElement.scrollIntoView({ block: 'nearest', inline: 'center' });
+  caixa().querySelector('.quando').ontoggle = () => caixa().querySelector('[name=inicio]:checked')?.parentElement.scrollIntoView({ block: 'nearest', inline: 'center' });
   caixa().scrollTop = 0;
+}
+
+/** Conta ou data mudou: sugere o mês em que isso será pago. */
+export function sugerirMes(form) {
+  if (form.dataset.id || !form.elements.data) return;
+  const conta = repo.registro(banco(), 'conta', Number(form.elements.conta_id.value));
+  const alvo = form.querySelector(`[name=inicio][value="${mesDoPagamento(form.elements.data.value || hojeIso(), conta)}"]`);
+  if (alvo) { alvo.checked = true; mostrarMes(form); }
+  form.querySelector('[data-pago]').hidden = conta.tipo !== 'outro';
+  form.elements.paguei.checked = conta.tipo === 'outro';
+}
+
+export function mostrarMes(form) {
+  const rotulo = form.querySelector('[data-paga]');
+  if (rotulo) rotulo.textContent = nomeMes(form.elements.inicio.value);
 }
 
 /** Valor de cada parcela conforme o que foi digitado. */
@@ -84,15 +106,29 @@ export async function salvarLancamento(estado, v, form) {
       parc_ini: parcelado ? ini : null, parc_total: parcelado ? total : null, recorrente: v.tipo === 'fixo' ? 1 : 0,
       qtd: v.tipo === 'fixo' && Number(v.qtd) > 0 ? Math.trunc(Number(v.qtd)) : null,
     };
+    const compra = !id && v.tipo === 'avulso' && v.data;
     if (v.daqui) { // preserva o passado: encerra o antigo e cria um novo a partir do mês
       const antigo = repo.registro(db, 'lancamento', id);
       repo.atualizar(db, 'lancamento', id, { fim: somarMeses(mes, -1), revisar: null });
       repo.inserir(db, 'lancamento', { ...linha, inicio: mes, fim: antigo.fim });
-    } else if (id) repo.atualizar(db, 'lancamento', id, { ...linha, revisar: null });
-    else repo.inserir(db, 'lancamento', linha);
+    } else if (id) {
+      repo.atualizar(db, 'lancamento', id, { ...linha, revisar: null });
+      repo.sincronizarCompra(db, id);
+    } else {
+      const novo = repo.inserir(db, 'lancamento', linha);
+      if (!compra) return;
+      const conta = repo.registro(db, 'conta', linha.conta_id);
+      repo.inserir(db, 'movimento', { data: v.data, origem: conta.nome, descricao: linha.descricao, categoria_id: linha.categoria_id, tipo: 'gasto', valor: -valor, lancamento_id: novo });
+      if (v.paguei && conta.tipo === 'outro') repo.alternarItemPago(db, novo, linha.inicio, valor);
+    }
   });
-  if (!v.daqui) estado.mes = v.inicio;
+  // só a tela de pagamentos acompanha o mês do que foi lançado
+  if (!v.daqui && estado.aba === 'mes') estado.mes = v.inicio;
   fecharCaixa();
+  if (id || v.inicio === hojeIso().slice(0, 7)) return;
+  // fora do mês atual, dizer onde a conta foi parar
+  avisar(`Adicionado. Paga em ${nomeMes(v.inicio)}`);
+  return 'silencio';
 }
 
 export function abrirProvento(db, { mes, meses }, id = null) {

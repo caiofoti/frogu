@@ -2,7 +2,7 @@
 import { brl } from '../../ui/formato.js';
 import { soma } from '../../dominio/calculos.js';
 
-export function fluxo(mes, b, gastos, falta) {
+export function fluxo(mes, b, gastos, falta, acao = '') {
   const de = tipo => soma(gastos.filter(i => i.tipo === tipo));
   const partes = [
     ['Folha', b.descontos, 'folha'], ['Parcelas', de('Parcelado'), 'parcelas'], ['Fixos', de('Fixo'), 'fixos'],
@@ -11,7 +11,7 @@ export function fluxo(mes, b, gastos, falta) {
   const base = Math.max(1, b.bruto, b.descontos + b.gastos);
   const pct = v => Math.round(v / Math.max(1, b.bruto) * 100);
   return `<section class="cartao-tela topo" style="--ordem:0">
-    <span>${b.sobra < 0 ? 'Falta' : 'Sobra'} em ${mes}</span>
+    <div class="par-linha"><span>${b.sobra < 0 ? 'Falta' : 'Sobra'} em ${mes}</span>${acao}</div>
     <strong class="valor ${b.sobra < 0 ? 'alerta' : ''}" data-contar="${Math.abs(b.sobra)}">${brl(Math.abs(b.sobra))}</strong>
     ${falta ? `<p class="sub">Falta pagar <b class="valor">${brl(falta.aPagar)}</b> e receber <b class="valor">${brl(falta.aReceber)}</b>.</p>` : ''}
     <div class="fluxo" role="img" aria-label="Divisão do que entra no mês">${partes.map(([nome, v, classe], n) =>

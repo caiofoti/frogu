@@ -108,3 +108,38 @@ export const recategorizar = (db, descricao, categoria) => db.run(
 
 export const definirQuantidade = (db, id, mes, qtd) => db.run(
   'INSERT INTO quantidade VALUES(?,?,?) ON CONFLICT(lancamento_id,mes) DO UPDATE SET qtd=excluded.qtd', [id, mes, qtd]);
+
+export const movimentoDoLancamento = (db, id) => db.um('SELECT * FROM movimento WHERE lancamento_id=?', [id]);
+
+/** Exclui o lançamento devolvendo ao saldo o que ele já tinha tirado. Retorna o necessário para desfazer. */
+export function removerLancamento(db, id) {
+  const filhos = tabela => db.query(`SELECT * FROM ${tabela} WHERE lancamento_id=?`, [id]);
+  const copia = { linha: registro(db, 'lancamento', id), movimento: filhos('movimento'), pagamento_item: filhos('pagamento_item'), quantidade: filhos('quantidade') };
+  moverSaldo(db, copia.pagamento_item.reduce((t, p) => t + p.valor, 0));
+  excluir(db, 'lancamento', id);
+  return copia;
+}
+export function restaurarLancamento(db, { linha, ...filhos }) {
+  inserir(db, 'lancamento', linha);
+  for (const [tabela, linhas] of Object.entries(filhos)) linhas.forEach(l => inserir(db, tabela, l));
+  moverSaldo(db, -filhos.pagamento_item.reduce((t, p) => t + p.valor, 0));
+}
+
+/** Mantém a movimentação e o pagamento de uma compra iguais ao lançamento editado. */
+export function sincronizarCompra(db, id) {
+  const l = lancamento(db, id), m = movimentoDoLancamento(db, id);
+  if (!m) return;
+  atualizar(db, 'movimento', m.id, { descricao: l.descricao, categoria_id: l.categoria_id, valor: -l.valor });
+  const pago = db.um('SELECT mes, valor FROM pagamento_item WHERE lancamento_id=? AND valor>0', [id]);
+  if (!pago) return;
+  moverSaldo(db, pago.valor - l.valor);
+  db.run('UPDATE pagamento_item SET valor=? WHERE lancamento_id=? AND mes=?', [l.valor, id, pago.mes]);
+}
+
+/** O período acompanhado avança sozinho: sempre há meses à frente. */
+export function cobrirPeriodo(db, primeiro, ultimo) {
+  const { mes_inicial, mes_final } = config(db);
+  const novo = { mes_inicial: !mes_inicial || primeiro < mes_inicial ? primeiro : null, mes_final: !mes_final || ultimo > mes_final ? ultimo : null };
+  for (const [chave, valor] of Object.entries(novo)) if (valor) salvarConfig(db, chave, valor);
+  return Object.values(novo).some(Boolean);
+}

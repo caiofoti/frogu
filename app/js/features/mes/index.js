@@ -28,7 +28,7 @@ export default {
       ${botao('importarCsv', 'Importar CSV')}</div>`;
 
     return coluna(
-      fluxo(nomeMes(mes), balanco(itens, receitas), semFolha(itens), falta),
+      fluxo(nomeMes(mes), balanco(itens, receitas), semFolha(itens), falta, botao('relatorio', 'Relatório em PDF', { classe: 'no-topo' })),
       secao({ titulo: 'Entradas', extra: total(soma(receitas)), ordem: 2,
         corpo: lista(entradas, 'Nenhuma entrada neste mês.') + botao('novaEntrada', 'Adicionar entrada', { classe: 'largo' }) }),
       folha.length ? secao({ ordem: 3, corpo: `<details class="recolhido"><summary><h2><span>Descontos em folha</span>${total(soma(folha))}</h2></summary>${lista(folha.map(linhaItem))}</details>` }) : '',

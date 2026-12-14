@@ -1,5 +1,5 @@
 // Rede primeiro (pega atualizações); sem servidor, usa o cache.
-const CACHE = 'frogu-v37';
+const CACHE = 'frogu-v39';
 
 self.addEventListener('install', e => {
   e.waitUntil(fetch('arquivos.json').then(r => r.json())

@@ -17,7 +17,7 @@ npm start          # http://localhost:4780
 npm run app        # abre em janela própria (Windows com Edge); também por abrir.cmd
 ```
 
-No primeiro uso, escolha **Ver com dados de exemplo** para conhecer o app, ou lance seu salário e cartões.
+No primeiro uso, **Começar** pede o saldo e o salário e já mostra quanto dá para gastar por dia. Há também **Ver com dados de exemplo**.
 Depois de aberto uma vez, funciona sem o servidor. No Edge, menu `...` > Aplicativos > Instalar este site.
 
 ## As telas
@@ -26,16 +26,20 @@ Depois de aberto uma vez, funciona sem o servidor. No Edge, menu `...` > Aplicat
 |---|---|
 | **Hoje** | Quanto posso gastar por dia? O que vence, o que entra e com quanto fico a cada data? O que pede atenção? |
 | **Mês** | Do que entra, quanto vai para folha, parcelas, fixos e avulsos? O que falta pagar em cada conta? |
-| **Gastos** | Qual meu ritmo real? Onde mais pesou? O que se repete todo mês? Passei de algum limite? |
-| **Futuro** | Como ficam os próximos meses? Quando as parcelas acabam? Posso comprar isso em N vezes? |
-| **Ajustes** | Contas e cartões, aparência, período, PDF para o celular, lembretes, backup. |
+| **Gastos** | Quanto gastei por dia neste mês? Onde mais pesou? Mudou em relação ao mês anterior? Passei de algum limite? |
+| **Futuro** | Como ficam os próximos meses? Quando as parcelas acabam? Quanto o que se repete custa em um ano? Posso comprar isso em N vezes? |
+| **Ajustes** | Contas e cartões, aparência, lembretes, backup, apagar tudo. |
 
 | | |
 |---|---|
 | ![Mês](docs/mes.png) | ![Gastos](docs/gastos.png) |
 | ![Futuro](docs/futuro.png) | |
 
-Atalhos: `1` a `5` trocam de tela, `N` novo gasto, `←` `→` mudam o mês, `Shift+H` esconde os valores.
+O **relatório em PDF** (ícone no topo ou `R`) sai no formato do celular ou em A4: conclusões em frases, agenda, contas, gastos, próximos meses e parcelas.
+
+Por que cada informação está onde está: [docs/design.md](docs/design.md).
+
+Atalhos: `1` a `5` trocam de tela, `N` novo gasto, `R` relatório, `←` `→` mudam o mês, `Shift+H` esconde os valores.
 
 ## Como as contas são feitas
 

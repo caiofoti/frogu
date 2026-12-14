@@ -49,8 +49,15 @@ export async function revisar(arquivo, form) {
 export async function confirmar(estado, v) {
   const escolhidas = revisao.linhas.filter((_, i) => v[`l${i}`]);
   if (!escolhidas.length) return 'Marque ao menos um item.';
-  await gravar(db => escolhidas.forEach(({ repetido, categoria, ...l }) => repo.inserir(db, 'lancamento',
-    { ...l, conta_id: revisao.contaId, categoria_id: repo.idCategoria(db, categoria), inicio: revisao.mes })));
+  await gravar(db => {
+    const conta = repo.registro(db, 'conta', revisao.contaId);
+    for (const { repetido, categoria, data, ...l } of escolhidas) {
+      const categoria_id = repo.idCategoria(db, categoria);
+      const id = repo.inserir(db, 'lancamento', { ...l, conta_id: conta.id, categoria_id, inicio: revisao.mes });
+      // com a data no arquivo, a compra também entra em Gastos
+      if (data && !l.parc_total) repo.inserir(db, 'movimento', { data, origem: conta.nome, descricao: l.descricao, categoria_id, tipo: 'gasto', valor: -l.valor, lancamento_id: id });
+    }
+  });
   estado.mes = revisao.mes;
   revisao = null;
   fecharCaixa();

@@ -22,12 +22,14 @@ export function ligarEventos() {
   $('#tema').onclick = () => { alternarTema(); render(); };
   $('#privado').onclick = privacidade;
   $('#engrenagem').onclick = () => irPara('ajustes');
+  $('#pdf').onclick = () => despachar('relatorio');
 
   addEventListener('keydown', e => {
     if (e.target.closest?.('input,select,textarea,dialog') || e.ctrlKey || e.altKey || e.metaKey) return;
     const atalho = listarTelas()[Number(e.key) - 1];
     if (e.key === 'H') privacidade();
     else if (e.key === 'n') { e.preventDefault(); despachar('novo'); }
+    else if (e.key === 'r') despachar('relatorio');
     else if (e.key === 'ArrowLeft') andar(-1);
     else if (e.key === 'ArrowRight') andar(1);
     else if (atalho) irPara(atalho.id);
@@ -60,6 +62,7 @@ export function ligarEventos() {
     if (!f.dataset.form) return;
     try {
       const erro = await enviar(f.dataset.form, Object.fromEntries(new FormData(f)), f);
+      if (erro === 'silencio') return;
       if (erro) return alert(erro);
     } catch (err) { return alert('Não foi possível salvar: ' + err.message); }
     render();

@@ -1,12 +1,31 @@
-// Ao lado da linha do tempo: o que pede atenção, a curva do saldo e os cartões.
+// Ao lado da agenda: o que pede atenção e os cartões.
 import * as repo from '../../db/repositorio.js';
-import { soma, resumoGastos } from '../../dominio/calculos.js';
-import { diasEntre } from '../../dominio/agenda.js';
+import { soma, gastosDoMes } from '../../dominio/calculos.js';
 import { diaMes, nomeMes } from '../../dominio/meses.js';
+import { diasEntre } from '../../dominio/agenda.js';
+import { DIAS_ENTRE_BACKUPS, MINIMO_PARA_BACKUP } from '../../config/app.js';
 import { brl, esc } from '../../ui/formato.js';
 import { avatar, corMarca, objeto } from '../../ui/avatar.js';
 import { secao, linhaAbrir, lista, linha } from '../../ui/componentes.js';
-import { curva } from '../../ui/graficos.js';
+
+/** Cobra cópia só quando já há o que perder. */
+function semBackup(db, hoje) {
+  const ultimo = localStorage.ultimoBackup;
+  return repo.lancamentos(db).length >= MINIMO_PARA_BACKUP && (!ultimo || diasEntre(ultimo, hoje) > DIAS_ENTRE_BACKUPS);
+}
+
+/** Primeiras semanas: o que falta para as contas do app ficarem certas. Some quando tudo estiver feito. */
+export function proximosPassos(db) {
+  const lancamentos = repo.lancamentos(db);
+  const passos = [
+    [repo.contas(db).some(c => c.tipo === 'cartao'), 'novaConta', 'cartao', 'Adicionar um cartão'],
+    [lancamentos.some(l => l.recorrente), 'novo', 'calendario', 'Lançar o que se repete (aluguel, internet)'],
+    [repo.movimentos(db).length > 0, 'novo', 'feira', 'Registrar a primeira compra'],
+  ];
+  const faltam = passos.filter(([feito]) => !feito);
+  return faltam.length ? secao({ titulo: 'Para começar', ordem: 2,
+    corpo: lista(faltam.map(([, acao, desenho, texto]) => linhaAbrir(acao, 0, objeto(desenho), texto))) }) : '';
+}
 
 /** Só o que muda uma decisão; sem nada disso, o bloco some. */
 export function atencao(db, { eventos, contas, folga, hoje }) {
@@ -18,31 +37,18 @@ export function atencao(db, { eventos, contas, folga, hoje }) {
 
   const movimentos = repo.movimentos(db);
   if (movimentos.length && folga) {
-    const real = resumoGastos(movimentos);
+    const real = gastosDoMes(movimentos, hoje.slice(0, 7), hoje);
     if (real.porDia > folga.seguro.porDia) avisos.push(linhaAbrir('irGastos', 0, objeto('feira'),
-      `No seu ritmo (${brl(real.porDia)} por dia) não fecha`));
+      `Seu ritmo (${brl(real.porDia)} por dia) passa do limite`));
   }
   for (const c of contas) {
     const r = c.tipo === 'cartao' && repo.retratoLimite(db, c.id);
     if (r && r.limite_disponivel <= 0) avisos.push(linha({ antes: avatar(c.nome), titulo: `${esc(c.nome)} sem limite`, detalhe: 'evite novas compras nele' }));
   }
+  if (semBackup(db, hoje)) avisos.push(linhaAbrir('exportar', 0, objeto('carteira'), 'Faça um backup: os dados só existem neste aparelho'));
   const pend = repo.pendencias(db);
   if (pend.length) avisos.push(linhaAbrir('verPendencias', 0, objeto('carteira'), `${pend.length} ${pend.length === 1 ? 'item' : 'itens'} a confirmar`));
   return avisos.length ? secao({ titulo: 'Atenção', corpo: lista(avisos), ordem: 2 }) : '';
-}
-
-export function saldoPrevisto({ eventos, saldo, hoje }) {
-  if (!saldo || !eventos.length) return '';
-  const porDia = new Map([[hoje, { y: saldo.valor, nomes: ['hoje'] }]]);
-  for (const e of eventos) {
-    const d = e.atrasado ? hoje : e.data;
-    const atual = porDia.get(d) ?? { nomes: [] };
-    porDia.set(d, { y: e.saldo, nomes: [...atual.nomes, e.nome] });
-  }
-  const pontos = [...porDia].map(([d, p]) => ({ x: diasEntre(hoje, d), y: p.y, dica: `${diaMes(d)}: ${brl(p.y)}` }));
-  const ultimo = [...porDia.keys()].at(-1);
-  return secao({ titulo: 'Saldo previsto', extra: `<small class="valor">${brl(pontos.at(-1).y)} em ${diaMes(ultimo)}</small>`,
-    corpo: curva(pontos, ['hoje', diaMes(ultimo)]) + '<p class="nota">Só o que já está lançado. Compra nova no cartão entra na fatura seguinte.</p>', ordem: 4 });
 }
 
 export function cartoes(db, { contas, hoje }) {

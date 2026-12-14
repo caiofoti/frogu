@@ -8,8 +8,9 @@ import { centavos, esc } from '../../ui/formato.js';
 import { carregarExemplo } from '../../db/exemplo.js';
 import { resumo } from './resumo.js';
 import { linhaDoTempo, resolvidos } from './linhaDoTempo.js';
-import { atencao, cartoes, saldoPrevisto } from './paineis.js';
-import { boasVindas } from './boasVindas.js';
+import { atencao, cartoes, proximosPassos } from './paineis.js';
+import { boasVindas, primeirosPassos, salvarPrimeirosPassos } from './boasVindas.js';
+import { soma } from '../../dominio/calculos.js';
 
 export default {
   id: 'hoje', rotulo: 'Hoje', titulo: 'Hoje', icone: 'inicio',
@@ -17,9 +18,9 @@ export default {
     if (!repo.lancamentos(db).length && !repo.meses(db).some(m => repo.receitas(db, m).length)) return boasVindas();
     const p = proximos(db);
     return coluna(
-      resumo(p),
-      secao({ titulo: 'Daqui pra frente', corpo: linhaDoTempo(p, tudo) + resolvidos(p), ordem: 3, cresce: true }),
-    ) + coluna(atencao(db, p), saldoPrevisto(p), cartoes(db, p));
+      resumo(p, -soma(repo.movimentos(db).filter(m => m.tipo === 'gasto' && m.data === p.hoje))),
+      secao({ titulo: 'Agenda', corpo: linhaDoTempo(p, tudo) + resolvidos(p), ordem: 3, cresce: true }),
+    ) + coluna(proximosPassos(db), atencao(db, p), cartoes(db, p));
   },
   acoes: {
     corrigirSaldo() {
@@ -33,9 +34,11 @@ export default {
         <div class="acoes"><button data-acao="editar" data-id="${p.id}">Editar</button><button class="prim" data-acao="confirmar" data-id="${p.id}">Está certo</button></div></div>`).join(''));
       return false;
     },
+    comecar() { primeirosPassos(); return false; },
     async usarExemplo() { await gravar(db => carregarExemplo(db)); },
   },
   formularios: {
+    primeirosPassos: salvarPrimeirosPassos,
     async saldo(_, v) {
       const valor = centavos(v.saldo);
       if (valor == null || Number.isNaN(valor)) return 'Valor inválido.';

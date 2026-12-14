@@ -69,11 +69,8 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 4px 12px 32px; }
   .topo > strong { font-size: 34px; }
   .topo .heroi { width: 78px; height: 78px; }
   .numeros { margin-top: 10px; }
-  .atalhos { margin-top: 10px; }
-  .topo .atalhos button { min-height: 38px; }
   .linha { padding: 6px 0; }
   .linha .avatar, .gaveta .avatar { width: 30px; height: 30px; }
-  .curva .area { height: 84px; }
   .pilhas .area { height: 150px; }
   th, td { padding-block: 6px; }
   .plastico .quem { margin-bottom: 4px; }

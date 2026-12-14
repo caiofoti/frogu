@@ -15,5 +15,5 @@ export function movimentos(itens, tudo) {
   const corpo = (tudo ? dias : dias.slice(0, DIAS)).map(([d, doDia]) =>
     `<h3 class="dia"><span>${diaSemana(d)}, ${diaMes(d)}</span><small class="valor">${brl(-soma(doDia))}</small></h3>${lista(doDia.map(movimento))}`).join('');
   const mais = dias.length > DIAS ? botao('verTudo', tudo ? 'Mostrar menos' : `Mostrar mais ${dias.length - DIAS} dias`, { classe: 'largo' }) : '';
-  return secao({ titulo: 'Movimentações', ordem: 4, cresce: true, corpo: corpo + mais });
+  return secao({ titulo: 'Compras', ordem: 4, cresce: true, corpo: corpo + mais });
 }

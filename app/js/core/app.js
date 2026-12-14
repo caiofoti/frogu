@@ -2,6 +2,7 @@
 import { banco } from '../db/banco.js';
 import * as repo from '../db/repositorio.js';
 import { estado } from './estado.js';
+import { mesDeHoje } from '../dominio/meses.js';
 import { transicao, contarNumeros } from '../ui/animacoes.js';
 import { brl } from '../ui/formato.js';
 import { atualizarCasca } from './casca.js';
@@ -37,9 +38,10 @@ export function render() {
   if (trocou) transicao(desenhar); else desenhar();
 }
 
-export function irPara(aba) {
+export function irPara(aba, mes = mesDeHoje()) {
   estado.aba = aba;
   estado.tudo = false;
+  estado.mes = mes; // cada tela abre no presente, salvo pedido
   render();
 }
 

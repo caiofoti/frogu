@@ -2,25 +2,6 @@
 import { brl, esc } from './formato.js';
 import { cor } from './componentes.js';
 
-/** Saldo ao longo do tempo, em degraus. pontos: [{ x (dias desde hoje), y, dica }]. */
-export function curva(pontos, rotulos) {
-  const W = 100, H = 40;
-  const maxX = Math.max(1, pontos.at(-1).x);
-  const maxY = Math.max(1, ...pontos.map(p => p.y)), minY = Math.min(0, ...pontos.map(p => p.y));
-  const px = x => (x / maxX) * W, py = y => H - ((y - minY) / (maxY - minY)) * H;
-  let d = `M0 ${py(pontos[0].y)}`;
-  for (const p of pontos.slice(1)) d += ` H${px(p.x)} V${py(p.y)}`;
-  d += ` H${W}`;
-  return `<figure class="curva">
-    <div class="area">
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Saldo previsto ao longo dos próximos dias">
-        <path class="fundo" d="${d} V${py(0)} H0 Z"/><line class="zero" x1="0" x2="${W}" y1="${py(0)}" y2="${py(0)}"/><path class="traco" d="${d}"/>
-      </svg>
-      ${pontos.map((p, i) => `<span class="alvo" style="left:${px(p.x)}%;width:${px((pontos[i + 1]?.x ?? maxX) - p.x)}%" data-dica="${esc(p.dica)}" tabindex="0"><i style="top:${py(p.y) / H * 100}%"></i></span>`).join('')}
-    </div>
-    <figcaption>${rotulos.map(r => `<span>${esc(r)}</span>`).join('')}</figcaption></figure>`;
-}
-
 /** Colunas simples (gasto por dia). itens: [{ rotulo, valor, dica }]; `meta` vira linha tracejada. */
 export function colunas(itens, meta) {
   const maiorValor = Math.max(1, ...itens.map(i => i.valor));

@@ -1,8 +1,7 @@
-/* Impressão em página do tamanho de um celular. Na tela o relatório não aparece. */
+/* Impressão do relatório (celular ou A4, o @page vem de quem gera). Na tela ele não aparece. */
 @media screen { #relatorio { display: none; } }
 
 @media print {
-  @page { size: 100mm 200mm; margin: 7mm 6mm; }
   html, body { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
   body > *:not(#relatorio) { display: none !important; }
   #relatorio { display: block; color: #1a1420; font: 9pt/1.4 Montserrat, sans-serif; font-variant-numeric: tabular-nums; }
@@ -25,4 +24,9 @@
   #relatorio ul { padding-left: 14px; }
   #relatorio .total { text-align: right; margin-top: 3px; }
   #relatorio .neg { color: #b00020; }
+  #relatorio.a4 { font-size: 10.5pt; }
+  #relatorio .conclusoes { list-style: none; padding: 8px 10px; background: #efe9f4; border-radius: 8px; print-color-adjust: exact; }
+  #relatorio .conclusoes li + li { margin-top: 4px; }
+  #relatorio .barra { display: block; height: 3px; margin-top: 2px; background: #e3dde9; print-color-adjust: exact; }
+  #relatorio .barra span { display: block; height: 100%; background: #5a2a82; }
 }

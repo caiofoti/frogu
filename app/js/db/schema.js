@@ -177,4 +177,7 @@ DROP VIEW v_receita_mensal;
 CREATE VIEW v_receita_mensal AS
 SELECT m.mes, r.id, r.descricao, r.valor, r.recorrente, r.dia FROM v_mes m
 JOIN receita r ON (r.recorrente AND m.mes >= r.inicio) OR m.mes = r.inicio;
+`, `
+-- v9: a compra lançada no app também é uma movimentação, ligada ao lançamento
+ALTER TABLE movimento ADD COLUMN lancamento_id INTEGER REFERENCES lancamento(id) ON DELETE CASCADE;
 `];

@@ -1,6 +1,6 @@
 // Exportar, importar, PDF e lembretes.
 import * as repo from '../../db/repositorio.js';
-import { banco, exportar, importar, importarPacote } from '../../db/banco.js';
+import { banco, exportar, importar, importarPacote, apagarTudo } from '../../db/banco.js';
 import { soma, emAberto } from '../../dominio/calculos.js';
 import { dataNoMes } from '../../dominio/meses.js';
 import { gerarIcs } from '../../dominio/ics.js';
@@ -8,7 +8,6 @@ import { num, brl } from '../../ui/formato.js';
 import { avisar } from '../../ui/aviso.js';
 import { baixar } from '../../ui/baixar.js';
 import { hojeIso } from '../../servicos/projecao.js';
-import { imprimirRelatorio } from '../relatorio/index.js';
 
 /** Um lembrete por conta e mês que ainda tem o que pagar. */
 function vencimentos(db, meses) {
@@ -24,7 +23,12 @@ function vencimentos(db, meses) {
 }
 
 export const acoesDados = {
-  async relatorio({ meses }) { await imprimirRelatorio(banco(), meses); return false; },
+  async apagarTudo() {
+    if (!confirm('Apagar todos os lançamentos, contas e compras deste aparelho? Uma cópia fica guardada, mas o app começa vazio.')) return false;
+    await apagarTudo();
+    location.reload();
+    return false;
+  },
   lembretes({ meses }) {
     const lista = vencimentos(banco(), meses);
     if (!lista.length) avisar('Nenhum vencimento em aberto');
@@ -32,8 +36,8 @@ export const acoesDados = {
     return false;
   },
   exportar() {
+    localStorage.ultimoBackup = hojeIso();
     baixar(exportar(), `frogu-${hojeIso()}.sqlite`, 'application/octet-stream');
-    return false;
   },
   exportarCsv() {
     // apóstrofo impede a planilha de tratar texto como fórmula
