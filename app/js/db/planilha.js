@@ -61,12 +61,17 @@ const deSerie = n => new Date(Date.UTC(1899, 11, 30) + n * 86400000).toISOString
 /** Enche um banco recém-migrado com o conteúdo das abas. Lança erro apontando aba e linha. */
 export function deAbas(db, abas) {
   const porNome = Object.fromEntries(abas.map(a => [a.nome, a.linhas]));
-  if (!porNome.Contas || !porNome.Config) throw new Error('A planilha não é do Frogu: faltam as abas Contas e Config.');
+  // uma aba ou coluna renomeada entraria vazia e apagaria dados sem avisar
+  for (const { aba, colunas } of TABELAS) {
+    if (!porNome[aba]) throw new Error(`A planilha não é do Frogu ou está incompleta: falta a aba ${aba}.`);
+    const falta = colunas.find(c => !porNome[aba][0]?.includes(c.nome));
+    if (falta) throw new Error(`Aba ${aba}: falta a coluna ${falta.nome}.`);
+  }
   const ids = { conta: new Map(), categoria: new Map() };
 
   db.transacao(() => {
     for (const { aba, tabela, colunas } of TABELAS) {
-      const [cabecalho = [], ...linhas] = porNome[aba] ?? [];
+      const [cabecalho, ...linhas] = porNome[aba];
       linhas.forEach((linha, n) => {
         if (linha.every(v => v === null || v === '')) return;
         try {

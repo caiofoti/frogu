@@ -271,6 +271,10 @@ test('planilha: exporta tudo, importa igual e aponta a linha com erro', async ()
   deAbas(outro, abas);
   assert.deepStrictEqual(outro.um("SELECT valor, inicio FROM lancamento WHERE descricao='nova'"), { valor: 1234, inicio: '2026-01' });
 
+  const vazio = criarBanco(SQL);
+  vazio.migrar();
+  assert.throws(() => deAbas(vazio, abas.filter(a => a.nome !== 'Entradas')), /falta a aba Entradas/);
+
   lanc.at(-1)[linha.conta] = 'não existe';
   const falho = criarBanco(SQL);
   falho.migrar();
