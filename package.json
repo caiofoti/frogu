@@ -1,6 +1,13 @@
 {
   "name": "frogu",
+  "version": "1.0.0",
+  "description": "Finanças pessoais no seu computador: quanto dá para gastar hoje e o que vem pela frente.",
   "private": true,
-  "scripts": { "start": "node server.js",
-    "publicar": "node publicar.js", "test": "node --test testes/regras.test.js" }
+  "engines": { "node": ">=21" },
+  "scripts": {
+    "start": "node server.js",
+    "app": "node server.js --abrir",
+    "test": "node --test testes/regras.test.js",
+    "publicar": "node publicar.js"
+  }
 }

@@ -3,7 +3,7 @@ import { criarBanco } from './nucleo.js';
 import { semear } from './semente.js';
 import { aplicarPacote } from './pacote.js';
 import { MIGRACOES } from './schema.js';
-import { ARMAZENAMENTO, DADOS_INICIAIS } from '../config.js';
+import { ARMAZENAMENTO, DADOS_INICIAIS } from '../config/app.js';
 
 let SQL, atual;
 

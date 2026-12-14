@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
-  <link rel="stylesheet" href="css/largo.css">
+  <link rel="stylesheet" href="css/graficos.css">
+  <link rel="stylesheet" href="css/telas.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/animacoes.css">
   <link rel="stylesheet" href="css/relatorio.css">
 </head>
 <body>
@@ -26,15 +29,15 @@
         <select id="mes" aria-label="Mês"></select>
         <button class="icone" id="prox" aria-label="Próximo mês"></button>
       </div>
-      <button class="icone" id="privado" title="Ocultar valores (Shift+H)"></button>
-      <button class="icone" id="tema" title="Tema claro ou escuro"></button>
+      <button class="icone" id="privado" title="Ocultar valores (Shift+H)" aria-label="Ocultar valores"></button>
+      <button class="icone" id="tema" title="Tema claro ou escuro" aria-label="Tema claro ou escuro"></button>
+      <button class="icone" id="engrenagem" title="Ajustes" aria-label="Ajustes"></button>
     </header>
     <main id="main">Carregando…</main>
   </div>
   <dialog id="editor"></dialog>
   <div id="aviso" role="status" hidden></div>
   <script src="vendor/sql-wasm.js"></script>
-  <script src="vendor/chart.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

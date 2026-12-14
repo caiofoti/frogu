@@ -43,12 +43,8 @@ test('banco recusa dado inválido, mesmo depois de exportar', async () => {
   assert.throws(inserir('valor,parc_ini,parc_total', "1,1,'a','2030-11',5,4,3"));
 });
 
-test('limite do cartão e andamento das parcelas', async () => {
-  const { limiteCartao, parcelamento } = await mod('dominio/calculos.js');
-  const itens = [{ mes: '2031-01', valor: 300, tipo: 'Parcelado' }, { mes: '2031-02', valor: 300, tipo: 'Parcelado' },
-    { mes: '2031-02', valor: 50, tipo: 'Fixo' }];
-  const l = limiteCartao({ total: 1000, disponivel: 0, mesFatura: '2031-01', itens, mes: '2031-02' });
-  assert.deepStrictEqual([l.usado, l.naoDetalhado, l.liberado], [1000, 400, 600]);
+test('andamento das parcelas', async () => {
+  const { parcelamento } = await mod('dominio/calculos.js');
   const p = parcelamento({ valor: 100, inicio: '2031-01', parc_ini: 3, parc_total: 6 }, '2031-02');
   assert.deepStrictEqual([p.pagas, p.restantes, p.saldo], [3, 3, 300]);
 });
@@ -191,4 +187,29 @@ test('agenda ordena por data a partir de hoje, soma o saldo e acha o aperto', as
   assert.equal(f.entrada, '2027-01-04');
   assert.equal(f.agora.porDia, 4);
   assert.equal(f.depois.porDia, 7);
+  assert.equal(f.seguro.porDia, 4);
+});
+
+test('aperto depois da próxima entrada limita o quanto dá para gastar hoje', async () => {
+  const { folga } = await import('../app/js/dominio/agenda.js');
+  // 1000 hoje, entra pouco em 10 dias, conta grande em 30
+  const eventos = [{ data: '2031-01-11', valor: 100, saldo: 1100 }, { data: '2031-01-31', valor: -800, saldo: 300 }];
+  const f = folga(eventos, '2031-01-01', 1000);
+  assert.deepStrictEqual([f.agora.porDia, f.depois.porDia, f.seguro.porDia], [100, 10, 10]);
+});
+
+test('dados de exemplo nascem em dia e sem repetir conta', async () => {
+  const SQL = await require(path.join(app, 'vendor', 'sql-wasm.js'))({ locateFile: f => path.join(app, 'vendor', f) });
+  const { criarBanco } = await mod('db/nucleo.js');
+  const { semear } = await mod('db/semente.js');
+  const { carregarExemplo } = await mod('db/exemplo.js');
+  const { proximos } = await mod('servicos/projecao.js');
+  const db = criarBanco(SQL);
+  db.migrar();
+  semear(db, {});
+  carregarExemplo(db, '2031-03-18');
+  const p = proximos(db, '2031-03-18');
+  assert.strictEqual(p.eventos.filter(e => e.atrasado).length, 0);
+  assert.ok(p.folga.seguro.porDia > 0);
+  assert.strictEqual(new Set(p.contas.map(c => c.nome)).size, p.contas.length);
 });

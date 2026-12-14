@@ -1,13 +1,9 @@
 // O que entra e sai a partir de hoje, na ordem das datas, com o saldo depois de cada passo.
 import { soma, semFolha } from './calculos.js';
-import { indiceMes } from './meses.js';
+import { dataNoMes } from './meses.js';
 
 export const DIA_PADRAO = 5; // usado enquanto nem o salário tem dia informado
 
-const data = (mes, dia) => {
-  const ultimo = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate();
-  return `${mes}-${String(Math.min(dia, ultimo)).padStart(2, '0')}`;
-};
 export const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
 /**
@@ -21,12 +17,12 @@ export function agenda({ hoje, saldo, contas, meses }) {
     const descontos = soma(itens.filter(i => i.conta_tipo === 'folha'));
     for (const r of receitas) {
       if (recebidos.has(r.id)) continue;
-      eventos.push({ mes, tipo: 'entrada', id: r.id, nome: r.descricao, data: data(mes, r.dia ?? diaSalario),
-        valor: r.valor - (r.recorrente ? descontos : 0) });
+      eventos.push({ mes, tipo: 'entrada', id: r.id, nome: r.descricao, data: dataNoMes(mes, r.dia ?? diaSalario),
+        valor: r.valor - (r.recorrente ? descontos : 0), liquido: !!(r.recorrente && descontos) });
     }
     for (const c of contas.filter(c => c.tipo !== 'folha')) {
       const doMes = semFolha(itens).filter(i => i.conta_id === c.id);
-      const quando = data(mes, c.dia_vence ?? diaSalario);
+      const quando = dataNoMes(mes, c.dia_vence ?? diaSalario);
       if (c.tipo === 'cartao') {
         if (!pagas.has(c.id) && soma(doMes)) eventos.push({ mes, tipo: 'cartao', id: c.id, nome: c.nome, data: quando, valor: -soma(doMes), itens: doMes.length });
       } else {
@@ -49,6 +45,7 @@ export function agenda({ hoje, saldo, contas, meses }) {
  * Quanto dá para gastar por dia, a partir de hoje, sem o saldo ficar negativo.
  * O saldo de cada dia precisa durar até o dia do próximo movimento.
  * `agora` vale até a próxima entrada; `depois` é a média possível contando as entradas seguintes.
+ * `seguro` é o menor dos dois: gastar mais que isso deixa alguma data no vermelho.
  */
 export function folga(eventos, hoje, saldo) {
   if (!eventos.length) return null;
@@ -63,5 +60,5 @@ export function folga(eventos, hoje, saldo) {
   const menor = lista => lista.reduce((a, b) => (b.porDia < a.porDia ? b : a), lista[0]);
   const antes = entrada ? pontos.filter(p => p.ate <= entrada) : pontos;
   const depois = entrada ? pontos.filter(p => p.ate > entrada) : [];
-  return { entrada, agora: menor(antes), depois: depois.length ? menor(depois) : null };
+  return { entrada, agora: menor(antes), depois: depois.length ? menor(depois) : null, seguro: menor(pontos) };
 }

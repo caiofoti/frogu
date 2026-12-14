@@ -2,7 +2,7 @@
 import { banco, importarPacote } from './banco.js';
 import { jaAplicado } from './pacote.js';
 import { saldo, meses } from './repositorio.js';
-import { sobraDoMes } from './sobra.js';
+import { sobraDoMes } from '../servicos/sobra.js';
 
 const recibo = dados => fetch('recibo', { method: 'POST', body: JSON.stringify(dados) }).catch(() => {});
 

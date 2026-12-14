@@ -11,21 +11,6 @@ export function balanco(itens, proventos) {
   return { bruto, descontos, liquido: bruto - descontos, gastos, sobra: bruto - descontos - gastos };
 }
 
-/**
- * Uso do limite a partir do retrato informado e das parcelas conhecidas.
- * itens: linhas mensais do cartão; mes: mês consultado.
- */
-export function limiteCartao({ total, disponivel, mesFatura, informado, itens, mes }) {
-  const usado = total - disponivel;
-  // o valor informado pelo banco vale mais que a soma dos lançamentos
-  const faturaAberta = informado ?? soma(itens.filter(i => i.mes === mesFatura));
-  const parcelasFuturas = itens.filter(i => i.mes > mesFatura && i.tipo !== 'Fixo');
-  const naoDetalhado = Math.max(0, usado - faturaAberta - soma(parcelasFuturas));
-  const liberado = mes < mesFatura ? null
-    : Math.min(total, disponivel + faturaAberta + soma(parcelasFuturas.filter(i => i.mes <= mes)));
-  return { total, usado, disponivel, proporcao: total ? usado / total : 0, naoDetalhado, liberado };
-}
-
 /** Andamento de um parcelamento no mês consultado. */
 export function parcelamento(l, mes) {
   const atual = l.parc_ini + indiceMes(mes) - indiceMes(l.inicio);
@@ -76,4 +61,22 @@ export function resumoGastos(movimentos, janela = 30) {
   const total = -soma(itens);
   const top = chave => Object.entries(agrupar(itens, chave)).map(([k, v]) => [k, -v]).sort((a, b) => b[1] - a[1]);
   return { itens, total, dias, porDia: dias ? Math.round(total / dias) : 0, categorias: top('categoria'), lugares: top('descricao') };
+}
+
+/** Total gasto em cada um dos últimos `janela` dias até o movimento mais recente. */
+export function gastosPorDia(movimentos, janela = 30) {
+  if (!movimentos.length) return [];
+  const DIA = 864e5;
+  const fim = Math.max(...movimentos.map(m => Date.parse(`${m.data}T00:00:00Z`)));
+  const porData = agrupar(movimentos.filter(m => m.tipo === 'gasto'), 'data');
+  return Array.from({ length: janela }, (_, i) => {
+    const data = new Date(fim - (janela - 1 - i) * DIA).toISOString().slice(0, 10);
+    return { data, valor: -(porData[data] ?? 0) };
+  });
+}
+
+/** Parcelamentos abertos a partir de `mes`, do que termina antes para o que termina depois. */
+export function parcelasAbertas(lancamentos, mes) {
+  return lancamentos.filter(l => l.parc_total).map(l => ({ ...l, ...parcelamento(l, mes) }))
+    .filter(l => l.restantes > 0).sort((a, b) => a.fim - b.fim || b.valor - a.valor);
 }

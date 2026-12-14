@@ -1,43 +1,86 @@
 # Frogu
 
-PWA desktop: SQLite (sql.js) + JavaScript puro. Dados ficam no navegador (IndexedDB).
+Finanças pessoais que ficam no seu computador. Responde três perguntas: **quanto dá para gastar hoje**, **o que vem pela frente** e **para onde o dinheiro está indo**.
 
-## Abrir
-Duplo clique no atalho **Frogu** da área de trabalho (ou em `abrir.cmd`). No Edge: menu `...` > Aplicativos > Instalar este site como um aplicativo.
-Depois de instalado, funciona offline, sem o servidor.
+PWA sem framework e sem dependências para rodar: JavaScript puro (módulos ES), SQLite no navegador ([sql.js](https://sql.js.org)) e um servidor estático em Node.
 
-## Estrutura
-| Pasta | Conteúdo |
+![Tela Hoje](docs/hoje.png)
+
+*Capturas feitas com os dados de exemplo, que são fictícios.*
+
+## Começar
+
+Precisa do [Node.js](https://nodejs.org) 21 ou mais novo. Não há `npm install`.
+
+```sh
+npm start          # http://localhost:4780
+npm run app        # abre em janela própria (Windows com Edge); também por abrir.cmd
+```
+
+No primeiro uso, escolha **Ver com dados de exemplo** para conhecer o app, ou lance seu salário e cartões.
+Depois de aberto uma vez, funciona sem o servidor. No Edge, menu `...` > Aplicativos > Instalar este site.
+
+## As telas
+
+| Tela | Responde |
 |---|---|
-| `app/js/db/` | esquema, núcleo SQLite, persistência, SQL (`repositorio.js`) |
-| `app/js/dominio/` | regras puras: meses, balanço, limite, parcelas |
-| `app/js/ui/` | componentes, editor, gráficos (Chart.js), ícones (Lucide) |
-| `app/js/telas/` | uma tela por arquivo, registradas em `index.js` |
-| `app/css/` | tokens, layout, componentes |
-| `app/icons/mascote/` | ilustrações do sapo (recorte: `ferramentas/recortar.py`, usa Pillow) |
-| `app/icons/marcas/` | logos de bancos e lojas (catálogo em `js/ui/marcas.js`) |
-| `app/dados/` | seus dados iniciais (privado, ignorado pelo git) |
+| **Hoje** | Quanto posso gastar por dia? O que vence, o que entra e com quanto fico a cada data? O que pede atenção? |
+| **Mês** | Do que entra, quanto vai para folha, parcelas, fixos e avulsos? O que falta pagar em cada conta? |
+| **Gastos** | Qual meu ritmo real? Onde mais pesou? O que se repete todo mês? Passei de algum limite? |
+| **Futuro** | Como ficam os próximos meses? Quando as parcelas acabam? Posso comprar isso em N vezes? |
+| **Ajustes** | Contas e cartões, aparência, período, PDF para o celular, lembretes, backup. |
 
-Tela nova: crie o arquivo em `telas/` e adicione em `telas/index.js`.
-Mudança de tabela: novo item no fim de `MIGRACOES` em `db/schema.js`.
+| | |
+|---|---|
+| ![Mês](docs/mes.png) | ![Gastos](docs/gastos.png) |
+| ![Futuro](docs/futuro.png) | |
 
-## Uso
-- Mês = mês do **pagamento**.
-- `N` novo lançamento, `←` `→` mudam o mês, `Shift+H` esconde os valores.
-- Backup: aba **Dados** > Exportar. Limpar dados do navegador apaga o banco.
+Atalhos: `1` a `5` trocam de tela, `N` novo gasto, `←` `→` mudam o mês, `Shift+H` esconde os valores.
 
-## Testes
-`npm test`
+## Como as contas são feitas
 
-## Recursos
-- **Planejar:** orçamento por categoria, objetivos, fixos e lembretes (`.ics`).
-- **Extrato > Importar CSV:** fatura do Nubank (`date,title,amount`) ou CSV com colunas de descrição e valor. Repetidos vêm desmarcados.
-- Campos de valor aceitam soma: `12+8,50`.
+- Dinheiro é guardado em centavos (inteiro).
+- O mês de um lançamento é o mês em que ele é **pago**. Cartão vira uma fatura por conta; o resto é pago item a item.
+- **Pode gastar por dia** é o maior valor que, gasto todo dia, não deixa o saldo negativo em nenhuma data conhecida.
+- Descontos em folha saem junto com o salário, que aparece líquido.
+- Conta sem dia de vencimento é considerada paga no dia do salário.
 
-## Dados
-O repositório não traz dados de ninguém. O app começa vazio; cadastre as contas em **Ajustes**.
+## Código
 
-Para carregar muita coisa de uma vez (extratos, correções), use **Ajustes > Importar** com um pacote `.json`:
+```
+app/
+  js/
+    config/     constantes, paletas, categorias, marcas e catálogo de cartões
+    core/       estado, desenho da tela, eventos e ações comuns
+    db/         esquema (migrações), SQL, persistência, pacotes e exemplo
+    dominio/    regras puras, sem DOM nem banco (testadas)
+    servicos/   consultas que juntam banco e regras
+    ui/         componentes, gráficos em HTML/SVG, janela, ícones
+    features/   uma pasta por tela ou recurso
+  css/          tokens, base, componentes, gráficos, telas, layout, animações, impressão
+testes/         regras de negócio (node:test)
+```
+
+A dependência vai num sentido só: `features` → `servicos`/`ui` → `db`/`dominio` → `config`.
+
+- **Tela nova:** crie `features/<nome>/index.js` com `{ id, rotulo, titulo, icone, render(ctx) }` e registre em `features/index.js`. Ações são funções em `acoes`, ligadas por `data-acao`.
+- **Mudança de tabela:** novo item no fim de `MIGRACOES` em `db/schema.js`. Nunca edite os anteriores.
+- **Cor ou paleta:** `css/tokens.css` e `config/paletas.js`.
+- **Categoria ou marca:** `config/categorias.js` e `config/marcas.js`.
+
+```sh
+npm test
+```
+
+## Seus dados
+
+Ficam no navegador (IndexedDB). Limpar os dados do navegador apaga o banco: faça backup em **Ajustes**.
+
+O repositório não tem dados de ninguém. `app/dados/` e `dados-privados/` são ignorados pelo git.
+
+**Carga inicial:** `app/dados/inicial.json`, lido só quando o banco ainda não existe.
+
+**Pacotes:** para lançar muita coisa de uma vez, importe um `.json` em **Ajustes**, ou salve em `dados-privados/` para ser aplicado na próxima abertura (só no servidor local; o resultado fica em `recibos.log`).
 
 ```json
 { "formato": "financas-pacote", "versao": 1, "id": "um-identificador",
@@ -47,11 +90,15 @@ Para carregar muita coisa de uma vez (extratos, correções), use **Ajustes > Im
   "saldo": { "valor": 10000, "data": "2031-01-03" } }
 ```
 
-Um pacote salvo em `dados-privados/` é aplicado sozinho na próxima abertura (só no servidor local); o resultado fica em `recibos.log`.
-
-Valores em centavos. Campos aceitos em `app/js/db/pacote.js`.
+**CSV:** em **Mês > Importar CSV**, fatura do Nubank (`date,title,amount`) ou qualquer arquivo com colunas de descrição e valor. Repetidos vêm desmarcados.
 
 ## Celular
+
 O celular exige HTTPS para instalar. `npm run publicar` gera `dist/`, sem dados pessoais, para qualquer hospedagem estática.
-No telefone: abra o endereço, "Adicionar à tela inicial", depois **Ajustes** > Importar o backup do computador.
-Os dois aparelhos **não sincronizam**: cada um tem seu banco.
+Abra o endereço no telefone, adicione à tela inicial e importe o backup. Os aparelhos **não sincronizam**.
+
+## Créditos
+
+- Ícones de interface: [Lucide](https://lucide.dev) (ISC). Fonte: Montserrat (OFL). SQLite no navegador: sql.js (MIT).
+- Logos de bancos e lojas são marcas de terceiros: ficam fora do repositório e do `dist/`. Sem o arquivo em `app/icons/marcas/`, aparece a inicial.
+- Ilustrações do sapo e dos objetos: recortadas com `ferramentas/recortar.py` (usa Pillow).

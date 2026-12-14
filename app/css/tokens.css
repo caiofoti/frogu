@@ -5,6 +5,12 @@
 
 :root {
   color-scheme: light dark;
+  --raio: 22px;
+  --raio-p: 12px;
+  --vao: 16px;
+  --rapido: .18s;
+  --lento: .6s;
+  --curva: cubic-bezier(.2, .8, .2, 1);
   --ruim: light-dark(#b8361f, #ff9478);
   /* séries dos gráficos (validadas para daltonismo) */
   --s0: light-dark(#97899f, #83758f);
@@ -16,7 +22,7 @@
 :root[data-tema="light"] { color-scheme: light; }
 :root[data-tema="dark"] { color-scheme: dark; }
 
-/* paletas: a lista para o seletor fica em js/config.js */
+/* paletas: a lista para o seletor fica em js/config/paletas.js */
 :root {
   --fundo: light-dark(#efe7d6, #130d1a);
   --painel: light-dark(#fffaef, #1e1529);

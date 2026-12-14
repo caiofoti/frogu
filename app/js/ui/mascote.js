@@ -1,7 +1,7 @@
-// Ilustrações do mascote (app/icons/mascote). Decorativas: o texto ao lado diz o mesmo.
+// Ilustrações do mascote (icons/mascote). Decorativas: o texto ao lado diz o mesmo.
 export const mascote = (cena, classe = 'mascote') => `<img class="${classe}" src="icons/mascote/${cena}.webp" alt="">`;
 
-/** Bloco para tela ou lista sem conteúdo, ou para abrir uma seção. */
+/** Frase curta com o sapo, para tela ou lista sem conteúdo. */
 export const recado = (cena, texto) => `<div class="recado">${mascote(cena)}<p>${texto}</p></div>`;
 
 /** Sapo que pula no meio da tela e some sozinho. */

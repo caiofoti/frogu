@@ -32,7 +32,7 @@ export const receitas = (db, mes) => db.query('SELECT * FROM v_receita_mensal WH
 export const lancamento = (db, id) => db.um(
   'SELECT l.*, k.nome AS categoria FROM lancamento l JOIN categoria k ON k.id=l.categoria_id WHERE l.id=?', [id]);
 export const lancamentos = db => db.query(
-  'SELECT l.*, c.nome AS conta, c.cor, c.tipo AS conta_tipo FROM lancamento l JOIN conta c ON c.id=l.conta_id ORDER BY l.valor DESC');
+  'SELECT l.*, c.nome AS conta, c.cor, c.tipo AS conta_tipo, k.nome AS categoria FROM lancamento l JOIN conta c ON c.id=l.conta_id JOIN categoria k ON k.id=l.categoria_id ORDER BY l.valor DESC');
 export const pendencias = db => db.query('SELECT id,descricao,revisar FROM lancamento WHERE revisar IS NOT NULL');
 
 /** Categoria usada da última vez com a mesma descrição. */

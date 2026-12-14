@@ -1,6 +1,7 @@
 // Carga inicial a partir de um JSON privado (fora do código). Sem arquivo, o app começa vazio.
 import { somarMeses, mesDeHoje } from '../dominio/meses.js';
-import { HORIZONTE_PADRAO } from '../config.js';
+import { HORIZONTE_PADRAO } from '../config/app.js';
+import { CATEGORIAS } from '../config/categorias.js';
 import { inserir, idCategoria } from './repositorio.js';
 
 export function semear(db, dados) {
@@ -17,6 +18,13 @@ export function semear(db, dados) {
     for (const { conta, categoria, ...l } of dados.lancamentos ?? [])
       inserir(db, 'lancamento', { ...l, conta_id: contas[conta], categoria_id: idCategoria(db, categoria) });
     for (const r of dados.receitas ?? []) inserir(db, 'receita', r);
+
+    // sem carga própria: categorias e as contas que todo mundo tem
+    if (!dados.contas?.length) {
+      for (const { nome } of CATEGORIAS) idCategoria(db, nome);
+      inserir(db, 'conta', { nome: 'Pix', tipo: 'outro', cor: 3 });
+      inserir(db, 'conta', { nome: 'Folha', tipo: 'folha', cor: 0 });
+    }
   });
 }
 
