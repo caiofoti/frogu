@@ -1,6 +1,6 @@
 // Exportar, importar, PDF e lembretes.
 import * as repo from '../../db/repositorio.js';
-import { banco, exportar, importar, importarPacote, apagarTudo } from '../../db/banco.js';
+import { banco, exportar, importar, importarPacote, importarPlanilha, exportarPlanilha, apagarTudo } from '../../db/banco.js';
 import { soma, emAberto } from '../../dominio/calculos.js';
 import { dataNoMes } from '../../dominio/meses.js';
 import { gerarIcs } from '../../dominio/ics.js';
@@ -39,6 +39,10 @@ export const acoesDados = {
     localStorage.ultimoBackup = hojeIso();
     baixar(exportar(), `frogu-${hojeIso()}.sqlite`, 'application/octet-stream');
   },
+  exportarXlsx() {
+    baixar(exportarPlanilha(), `frogu-${hojeIso()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return false;
+  },
   exportarCsv() {
     // apóstrofo impede a planilha de tratar texto como fórmula
     const celula = t => `"${String(t).replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
@@ -50,12 +54,17 @@ export const acoesDados = {
   async importar(_, __, arquivo) {
     const bytes = new Uint8Array(await arquivo.arrayBuffer());
     const eJson = bytes[0] === 123 || arquivo.name.endsWith('.json'); // "{"
+    const ePlanilha = arquivo.name.toLowerCase().endsWith('.xlsx');
     if (!confirm(eJson ? 'Aplicar este pacote de dados? Uma cópia do banco atual é guardada antes.'
-      : 'Substituir todos os dados atuais pelo backup?')) return false;
+      : `Substituir todos os dados atuais ${ePlanilha ? 'pelos da planilha' : 'pelo backup'}?`)) return false;
     try {
+      if (ePlanilha) {
+        await importarPlanilha(bytes);
+        return avisar('Planilha importada');
+      }
       if (!eJson) return await importar(bytes);
       const r = await importarPacote(JSON.parse(new TextDecoder().decode(bytes)));
       avisar(`${r.novos} novos, ${r.atualizados} ajustados, ${r.removidos} removidos, ${r.movimentos} movimentações`);
-    } catch (e) { alert(eJson ? e.message : 'Arquivo não é um backup deste app.'); }
+    } catch (e) { alert(eJson || ePlanilha ? e.message : 'Arquivo não é um backup deste app.'); }
   },
 };

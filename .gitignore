@@ -6,6 +6,9 @@ dados-privados/
 *.pdf
 *.zip
 *.csv
+*.xlsx
+*.log
+.env*
 # logos de terceiros (marcas registradas): só na sua máquina
 app/icons/marcas/*.jpg
 app/icons/marcas/*.png

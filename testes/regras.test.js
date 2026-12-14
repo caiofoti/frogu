@@ -240,3 +240,40 @@ test('dados de exemplo nascem em dia e sem repetir conta', async () => {
   assert.ok(p.folga.seguro.porDia > 0);
   assert.strictEqual(new Set(p.contas.map(c => c.nome)).size, p.contas.length);
 });
+
+test('planilha: exporta tudo, importa igual e aponta a linha com erro', async () => {
+  const origem = await bancoTeste();
+  const repo = await mod('db/repositorio.js');
+  const { criarBanco } = await mod('db/nucleo.js');
+  const { paraAbas, deAbas } = await mod('db/planilha.js');
+  const { escreverXlsx, lerXlsx } = await mod('dominio/xlsx.js');
+  const SQL = await require(path.join(app, 'vendor', 'sql-wasm.js'))({ locateFile: f => path.join(app, 'vendor', f) });
+  repo.informarSaldo(origem, 12345, '2030-11-02');
+  repo.alternarItemPago(origem, repo.mensal(origem, '2030-11')[0].id, '2030-11', 1);
+  repo.salvarOrcamento(origem, 'x', 5000);
+  repo.inserir(origem, 'receita', { descricao: 'a & <b> "c"', valor: 9, inicio: '2030-11' });
+
+  const abas = await lerXlsx(escreverXlsx(paraAbas(origem)));
+  const novo = criarBanco(SQL);
+  novo.migrar();
+  deAbas(novo, abas);
+  assert.deepStrictEqual(paraAbas(novo).map(a => a.linhas), paraAbas(origem).map(a => a.linhas));
+  assert.deepStrictEqual(novo.query('SELECT * FROM v_mensal'), origem.query('SELECT * FROM v_mensal'));
+
+  // linha nova sem id e mês que o Excel converteu em data (46023 = 2026-01-01)
+  const lanc = abas.find(a => a.nome === 'Lançamentos').linhas;
+  const linha = Object.fromEntries(lanc[0].map((n, i) => [n, i]));
+  const nova = [];
+  Object.entries({ conta: 'c', categoria: 'x', descricao: 'nova', valor: 12.34, inicio: 46023 }).forEach(([k, v]) => { nova[linha[k]] = v; });
+  lanc.push(Array.from(nova, v => v ?? null));
+  const outro = criarBanco(SQL);
+  outro.migrar();
+  deAbas(outro, abas);
+  assert.deepStrictEqual(outro.um("SELECT valor, inicio FROM lancamento WHERE descricao='nova'"), { valor: 1234, inicio: '2026-01' });
+
+  lanc.at(-1)[linha.conta] = 'não existe';
+  const falho = criarBanco(SQL);
+  falho.migrar();
+  assert.throws(() => deAbas(falho, abas), /Aba Lançamentos, linha \d+: conta desconhecida/);
+  assert.strictEqual(falho.query('SELECT * FROM conta').length, 0);
+});

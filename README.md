@@ -20,6 +20,19 @@ npm run app        # abre em janela própria (Windows com Edge); também por abr
 No primeiro uso, **Começar** pede o saldo e o salário e já mostra quanto dá para gastar por dia. Há também **Ver com dados de exemplo**.
 Depois de aberto uma vez, funciona sem o servidor. No Edge, menu `...` > Aplicativos > Instalar este site.
 
+## Instalar em outro computador
+
+Precisa de [Git](https://git-scm.com), do Node.js 21 ou mais novo e, se o repositório for privado, de acesso à conta (`gh auth login`).
+
+```sh
+git clone <endereço-do-repositório> frogu
+cd frogu
+npm test
+npm start          # http://localhost:4780
+```
+
+Está tudo no repositório: não há `npm install`, build nem arquivo de ambiente. Para trazer os dados, use **Ajustes > Importar** com a planilha ou o backup (veja [Seus dados](#seus-dados)). Os logos de terceiros não vão no git; para tê-los, copie os `.jpg` para `app/icons/marcas/`.
+
 ## As telas
 
 | Tela | Responde |
@@ -56,13 +69,16 @@ app/
   js/
     config/     constantes, paletas, categorias, marcas e catálogo de cartões
     core/       estado, desenho da tela, eventos e ações comuns
-    db/         esquema (migrações), SQL, persistência, pacotes e exemplo
+    db/         esquema (migrações), SQL, persistência, pacotes, planilha e exemplo
     dominio/    regras puras, sem DOM nem banco (testadas)
     servicos/   consultas que juntam banco e regras
     ui/         componentes, gráficos em HTML/SVG, janela, ícones
     features/   uma pasta por tela ou recurso
   css/          tokens, base, componentes, gráficos, telas, layout, animações, impressão
 testes/         regras de negócio (node:test)
+ferramentas/    recorte das ilustrações (opcional, Python)
+docs/           decisões de tela e capturas
+server.js       servidor local; publicar.js gera dist/; arquivos.js lista o que é público
 ```
 
 A dependência vai num sentido só: `features` → `servicos`/`ui` → `db`/`dominio` → `config`.
@@ -81,6 +97,8 @@ npm test
 Ficam no navegador (IndexedDB). Limpar os dados do navegador apaga o banco: faça backup em **Ajustes**.
 
 O repositório não tem dados de ninguém. `app/dados/` e `dados-privados/` são ignorados pelo git.
+
+**Planilha:** **Ajustes > Planilha .xlsx** exporta tudo (contas, lançamentos, entradas, movimentações, pagamentos e saldo). **Importar** o mesmo arquivo substitui os dados do aparelho, o que serve para levar de um computador a outro ou corrigir muita coisa no Excel. Se uma linha estiver errada, nada é trocado e a mensagem diz a aba e a linha. A planilha tem dados pessoais e está no `.gitignore`.
 
 **Carga inicial:** `app/dados/inicial.json`, lido só quando o banco ainda não existe.
 

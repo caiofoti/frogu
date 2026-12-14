@@ -2,6 +2,8 @@
 import { criarBanco } from './nucleo.js';
 import { semear } from './semente.js';
 import { aplicarPacote } from './pacote.js';
+import { paraAbas, deAbas } from './planilha.js';
+import { lerXlsx, escreverXlsx } from '../dominio/xlsx.js';
 import { MIGRACOES } from './schema.js';
 import { cobrirPeriodo, inserir } from './repositorio.js';
 import { mesDeHoje, somarMeses } from '../dominio/meses.js';
@@ -78,6 +80,21 @@ export async function importar(bytes) {
   novo.migrar();
   novo.query('SELECT * FROM v_mensal LIMIT 1'); // falha se não for um backup deste app
   atual = novo;
+  await salvar();
+}
+
+export const exportarPlanilha = () => escreverXlsx(paraAbas(atual));
+
+/** Substitui os dados pelos da planilha. Só troca o banco se ela entrar inteira. */
+export async function importarPlanilha(bytes) {
+  const abas = await lerXlsx(bytes);
+  const novo = criarBanco(SQL);
+  novo.migrar();
+  deAbas(novo, abas);
+  await idb('readwrite', s => s.put(atual.exportar(), `${ARMAZENAMENTO.chave}-antes-da-planilha`));
+  atual = novo;
+  const mes = mesDeHoje();
+  atual.transacao(() => cobrirPeriodo(atual, mes, somarMeses(mes, HORIZONTE_PADRAO)));
   await salvar();
 }
 

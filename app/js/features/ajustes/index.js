@@ -24,7 +24,7 @@ export default {
       secao({ titulo: 'Relatório e lembretes', ordem: 4, corpo: `<p class="nota">O mês em PDF, no formato do celular ou em A4.</p>
         <div class="acoes">${botao('relatorio', 'Gerar PDF', { classe: 'prim' })}${botao('lembretes', 'Vencimentos no calendário')}</div>` }),
       secao({ titulo: 'Seus dados', ordem: 5, corpo: `<p class="nota">Ficam só neste aparelho. Faça backup de vez em quando.</p>
-        <div class="acoes">${botao('exportar', 'Backup .sqlite')}${botao('exportarCsv', 'Planilha .csv')}<label class="botao">Importar<input data-arquivo="importar" type="file" hidden></label></div>
+        <div class="acoes">${botao('exportar', 'Backup .sqlite')}${botao('exportarXlsx', 'Planilha .xlsx')}${botao('exportarCsv', 'Lançamentos .csv')}<label class="botao">Importar<input data-arquivo="importar" type="file" hidden></label></div>
         ${botao('apagarTudo', 'Apagar tudo e começar de novo', { classe: 'ligacao alerta' })}` }),
     );
   },
