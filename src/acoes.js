@@ -11,7 +11,9 @@ async function marcar(tipo, id, mes, valor, festa) {
   await gravar(db => alternar(db, id, mes, valor));
   if (!marcados(banco(), mes).has(id)) return;
   festejar(festa);
-  if (repo.saldo(banco())) avisar(`Saldo −${brl(valor)}`, () => gravar(db => repo.jaEstavaNoSaldo(db, tipo, id, mes)));
+  const desfazer = () => gravar(db => alternar(db, id, mes, valor));
+  const extra = repo.saldo(banco()) && { rotulo: 'Já estava no saldo', fn: () => gravar(db => repo.jaEstavaNoSaldo(db, tipo, id, mes)) };
+  avisar(extra ? `Marcado como pago · saldo −${brl(valor)}` : 'Marcado como pago', desfazer, extra);
 }
 
 export const pagarCartao = (id, mes) =>
@@ -30,7 +32,9 @@ export async function receber(id, mes) {
     const descontos = r.recorrente ? soma(repo.mensal(db, mes).filter(i => i.conta_tipo === 'folha')) : 0;
     repo.alternarRecebido(db, r.id, mes, r.valor - descontos);
   });
-  if (repo.recebidos(banco(), mes).has(r.id)) festejar(E_DECIMO.test(r.descricao) ? 'presente' : 'moedas');
+  if (!repo.recebidos(banco(), mes).has(r.id)) return;
+  festejar(E_DECIMO.test(r.descricao) ? 'presente' : 'moedas');
+  avisar('Marcado como recebido', () => receber(r.id, mes));
 }
 
 export const ajustarQuantidade = (id, mes, delta) => {

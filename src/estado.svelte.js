@@ -19,11 +19,17 @@ export async function gravar(fn) {
 }
 
 let relogioAviso;
-export function avisar(texto, desfazer) {
+/** Aviso com "Desfazer" de verdade. Fica 12 s e não some enquanto o mouse ou o dedo estão em cima. */
+export function avisar(texto, desfazer, extra) {
   clearTimeout(relogioAviso);
-  app.aviso = { texto, desfazer };
-  relogioAviso = setTimeout(() => { app.aviso = null; }, 6000);
+  app.aviso = { texto, desfazer, extra };
+  agendarAviso(12000);
 }
+export function agendarAviso(ms) {
+  clearTimeout(relogioAviso);
+  relogioAviso = setTimeout(() => { app.aviso = null; }, ms);
+}
+export const segurarAviso = () => clearTimeout(relogioAviso);
 
 let relogioFesta;
 export function festejar(cena) {

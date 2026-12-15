@@ -1,5 +1,5 @@
 <script>
-  import { app, alternarPrivado } from './estado.svelte.js';
+  import { app, alternarPrivado, segurarAviso, agendarAviso } from './estado.svelte.js';
   import { aplicarTema } from './tema.svelte.js';
   import Carregando from './componentes/Carregando.svelte';
   import VagaLumes from './componentes/VagaLumes.svelte';
@@ -68,11 +68,14 @@
   <Folha />
   {#if app.festa}<div class="festa"><Sapo acao="feliz" tamanho={180} /></div>{/if}
   {#if app.aviso}
-    <div class="aviso pedra" role="status">
+    <div class="aviso pedra" role="status" onmouseenter={segurarAviso} onmouseleave={() => agendarAviso(4000)} ontouchstart={segurarAviso}>
       <Sapo tamanho={34} />
       <span>{app.aviso.texto}</span>
       {#if app.aviso.desfazer}
         <button class="botao" onclick={() => { app.aviso.desfazer(); app.aviso = null; }}>Desfazer</button>
+      {/if}
+      {#if app.aviso.extra}
+        <button class="botao" onclick={() => { app.aviso.extra.fn(); app.aviso = null; }}>{app.aviso.extra.rotulo}</button>
       {/if}
     </div>
   {/if}
