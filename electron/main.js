@@ -22,7 +22,7 @@ const TIPOS = {
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'frogu', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
-const resposta = (corpo, tipo, status = 200) => new Response(corpo, { status, headers: { 'Content-Type': tipo, 'Cache-Control': 'no-store' } });
+const resposta = (corpo, tipo, status = 200) => new Response(status === 204 ? null : corpo, { status, headers: { 'Content-Type': tipo, 'Cache-Control': 'no-store' } });
 const json = dados => resposta(JSON.stringify(dados), 'application/json');
 
 async function servir(req) {
