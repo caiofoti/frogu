@@ -30,10 +30,10 @@
     "fps": 8
   },
   "sapo-parado": {
-    "quadros": 8,
+    "quadros": 12,
     "largura": 226,
     "altura": 256,
-    "fps": 8
+    "fps": 6
   },
   "sapo-pensando": {
     "quadros": 8,

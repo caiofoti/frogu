@@ -5,6 +5,7 @@ Fundo magenta (#FF00FF) vira transparente.
   nome__4x2.png            -> public/icons/animacoes/nome.webp    (folha de quadros 4 colunas x 2 linhas,
                               refeita como uma faixa horizontal) e registro em src/lib/config/animacoes.json
   nome__4x2__12fps.png     -> o mesmo, com 12 quadros por segundo (padrão 8)
+  nome__4x2__6fps__q1-1-5-6.png -> só os quadros 1,1,5,6 nessa ordem (repetir segura o quadro)
   grade__3x2__a-b-c-d-e-f.png -> folha de ícones (3 colunas x 2 linhas) cortada em a.webp, b.webp...
                               na ordem de leitura; nomes com cat_ vão para icons/objetos (ícones de categoria)
                               e os demais para icons/ilustracoes. Use _ dentro do nome, - só para separar
@@ -82,7 +83,7 @@ def grade(arquivo, colunas, linhas, nomes, destino, objetos):
     return nomes
 
 
-def animacao(arquivo, colunas, linhas, fps, destino, registro):
+def animacao(arquivo, colunas, linhas, fps, destino, registro, ordem=None):
     nome = arquivo.stem.split('__')[0]
     folha = sem_fundo(Image.open(arquivo))
     w, h = folha.width // colunas, folha.height // linhas
@@ -94,6 +95,8 @@ def animacao(arquivo, colunas, linhas, fps, destino, registro):
     esq, topo = min(c[0] for c in caixas), min(c[1] for c in caixas)
     dir_, base = max(c[2] for c in caixas), max(c[3] for c in caixas)
     quadros = [cabe(q.crop((esq, topo, dir_, base)), ALTURA_QUADRO) for q in quadros]
+    if ordem:  # ex.: q1-1-1-5-6-7 repete e reordena quadros (1 = primeiro)
+        quadros = [quadros[i - 1] for i in ordem]
     lw, lh = quadros[0].size
     faixa = Image.new('RGBA', (lw * len(quadros), lh), (0, 0, 0, 0))
     for i, q in enumerate(quadros):
@@ -114,13 +117,13 @@ def main():
     registro = json.loads(registro_arq.read_text(encoding='utf-8')) if registro_arq.exists() else {}
 
     for arquivo in sorted(p for p in pasta.iterdir() if p.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}):
-        m = re.fullmatch(r'(.+?)__(\d+)x(\d+)(?:__(\d+)fps)?', arquivo.stem)
+        m = re.fullmatch(r'(.+?)__(\d+)x(\d+)(?:__(\d+)fps)?(?:__q([\d-]+))?', arquivo.stem)
         g = re.fullmatch(r'grade__(\d+)x(\d+)__(.+)', arquivo.stem)
         try:
             if g:
                 print('grade   ', ', '.join(grade(arquivo, int(g[1]), int(g[2]), g[3].split('-'), imagens, objetos)))
             elif m:
-                nome, n = animacao(arquivo, int(m[2]), int(m[3]), int(m[4] or 8), animacoes, registro)
+                nome, n = animacao(arquivo, int(m[2]), int(m[3]), int(m[4] or 8), animacoes, registro, [int(x) for x in m[5].split("-")] if m[5] else None)
                 print(f'animação {nome}: {n} quadros')
             else:
                 print(f'imagem   {unica(arquivo, imagens)}')
