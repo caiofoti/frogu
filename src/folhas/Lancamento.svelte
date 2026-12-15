@@ -14,12 +14,12 @@
   import Campo from '../componentes/Campo.svelte';
   import Escolha from '../componentes/Escolha.svelte';
 
-  let { id = null, copiaDe = null } = $props();
+  let { id = null, copiaDe = null, tipoInicial = 'avulso' } = $props();
   const db = banco(), e = id || copiaDe ? repo.lancamento(db, id ?? copiaDe) : null;
   const contas = repo.contas(db), meses = repo.meses(db), categorias = repo.categorias(db);
   const hoje = hojeIso();
 
-  let tipo = $state(!e ? 'avulso' : e.recorrente ? 'fixo' : e.parc_total ? 'parcelado' : 'avulso');
+  let tipo = $state(!e ? tipoInicial : e.recorrente ? 'fixo' : e.parc_total ? 'parcelado' : 'avulso');
   let valor = $state(e ? num(e.valor) : '');
   let descricao = $state(e?.descricao ?? '');
   let contaId = $state(e?.conta_id ?? contas[0]?.id);

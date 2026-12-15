@@ -1,0 +1,99 @@
+"""Transforma as ilustrações da pasta ilustracoes/ em arquivos prontos para o app.
+
+Fundo magenta (#FF00FF) vira transparente.
+  nome.png                 -> public/icons/ilustracoes/nome.webp  (imagem única, cortada rente)
+  nome__4x2.png            -> public/icons/animacoes/nome.webp    (folha de quadros 4 colunas x 2 linhas,
+                              refeita como uma faixa horizontal) e registro em src/lib/config/animacoes.json
+  nome__4x2__12fps.png     -> o mesmo, com 12 quadros por segundo (padrão 8)
+
+Uso: python ferramentas/ilustracoes.py [pasta]   (padrão: ilustracoes/)
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+RAIZ = Path(__file__).resolve().parent.parent
+ALTURA_QUADRO = 256          # lado maior de cada quadro, em pixels
+LADO_UNICA = 512             # lado maior de uma imagem única
+TOLERANCIA = 70              # distância ao magenta para virar transparente
+
+
+def sem_fundo(imagem):
+    """Magenta vira transparente; a borda é suavizada para não deixar halo rosa."""
+    imagem = imagem.convert('RGBA')
+    px = imagem.load()
+    for y in range(imagem.height):
+        for x in range(imagem.width):
+            r, g, b, _ = px[x, y]
+            distancia = abs(r - 255) + g + abs(b - 255)
+            if distancia < TOLERANCIA:
+                px[x, y] = (0, 0, 0, 0)
+            elif distancia < TOLERANCIA * 2:  # franja: tira o rosa e deixa meio transparente
+                alfa = int(255 * (distancia - TOLERANCIA) / TOLERANCIA)
+                px[x, y] = (min(r, 255 - (b - g) // 2), g, min(b, 255 - (r - g) // 2), alfa)
+    return imagem
+
+
+def recortar_rente(imagem):
+    caixa = imagem.getbbox()
+    return imagem.crop(caixa) if caixa else imagem
+
+
+def cabe(imagem, lado):
+    escala = lado / max(imagem.size)
+    return imagem.resize((max(1, round(imagem.width * escala)), max(1, round(imagem.height * escala))), Image.LANCZOS)
+
+
+def unica(arquivo, destino):
+    saida = cabe(recortar_rente(sem_fundo(Image.open(arquivo))), LADO_UNICA)
+    saida.save(destino / f'{arquivo.stem}.webp', quality=92, method=6)
+    return arquivo.stem
+
+
+def animacao(arquivo, colunas, linhas, fps, destino, registro):
+    nome = arquivo.stem.split('__')[0]
+    folha = sem_fundo(Image.open(arquivo))
+    w, h = folha.width // colunas, folha.height // linhas
+    quadros = [folha.crop((c * w, l * h, (c + 1) * w, (l + 1) * h)) for l in range(linhas) for c in range(colunas)]
+    # a mesma caixa para todos os quadros: o personagem não "treme" entre um quadro e outro
+    caixas = [q.getbbox() for q in quadros if q.getbbox()]
+    if not caixas:
+        raise ValueError(f'{arquivo.name}: nenhum quadro com desenho (o fundo é magenta #FF00FF?)')
+    esq, topo = min(c[0] for c in caixas), min(c[1] for c in caixas)
+    dir_, base = max(c[2] for c in caixas), max(c[3] for c in caixas)
+    quadros = [cabe(q.crop((esq, topo, dir_, base)), ALTURA_QUADRO) for q in quadros]
+    lw, lh = quadros[0].size
+    faixa = Image.new('RGBA', (lw * len(quadros), lh), (0, 0, 0, 0))
+    for i, q in enumerate(quadros):
+        faixa.paste(q, (i * lw, 0))
+    faixa.save(destino / f'{nome}.webp', quality=90, method=6)
+    registro[nome] = {'quadros': len(quadros), 'largura': lw, 'altura': lh, 'fps': fps}
+    return nome, len(quadros)
+
+
+def main():
+    pasta = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / 'ilustracoes'
+    imagens = RAIZ / 'public' / 'icons' / 'ilustracoes'
+    animacoes = RAIZ / 'public' / 'icons' / 'animacoes'
+    registro_arq = RAIZ / 'src' / 'lib' / 'config' / 'animacoes.json'
+    imagens.mkdir(parents=True, exist_ok=True)
+    animacoes.mkdir(parents=True, exist_ok=True)
+    registro = json.loads(registro_arq.read_text(encoding='utf-8')) if registro_arq.exists() else {}
+
+    for arquivo in sorted(p for p in pasta.iterdir() if p.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}):
+        m = re.fullmatch(r'(.+?)__(\d+)x(\d+)(?:__(\d+)fps)?', arquivo.stem)
+        try:
+            if m:
+                nome, n = animacao(arquivo, int(m[2]), int(m[3]), int(m[4] or 8), animacoes, registro)
+                print(f'animação {nome}: {n} quadros')
+            else:
+                print(f'imagem   {unica(arquivo, imagens)}')
+        except Exception as erro:  # um arquivo ruim não derruba os outros
+            print(f'ERRO {arquivo.name}: {erro}')
+    registro_arq.write_text(json.dumps(dict(sorted(registro.items())), indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+
+main()

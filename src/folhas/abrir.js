@@ -13,6 +13,8 @@ import Categorizar from './Categorizar.svelte';
 import Pivo from './Pivo.svelte';
 import Reserva from './Reserva.svelte';
 import Saldo from './Saldo.svelte';
+import Novo from './Novo.svelte';
+import Modelos from './Modelos.svelte';
 import Transferir from './Transferir.svelte';
 import Senha from './Senha.svelte';
 import ImpostoRenda from './ImpostoRenda.svelte';
@@ -33,4 +35,6 @@ export const reserva = (id = null) => abrirFolha(id ? 'Editar reserva' : 'Nova r
 export const transferir = () => abrirFolha('Levar para outro aparelho', Transferir);
 export const senha = () => abrirFolha('Senha', Senha);
 export const impostoRenda = () => abrirFolha('Imposto de renda', ImpostoRenda);
+export const cadastrar = () => abrirFolha('Cadastrar', Novo);
+export const modelos = () => abrirFolha('Modelo de partida', Modelos);
 export const saldo = () => abrirFolha('Saldo em conta', Saldo);

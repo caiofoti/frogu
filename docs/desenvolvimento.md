@@ -49,6 +49,8 @@ A dependência vai num sentido só: `telas`/`folhas` → `componentes` → `lib`
 - Descontos em folha saem junto com o salário, que aparece líquido.
 - Conta sem dia de vencimento é considerada paga no dia do salário.
 
+Ilustrações novas entram pela pasta `ilustracoes/` e `python ferramentas/ilustracoes.py` (veja [ilustracoes.md](ilustracoes.md)); `componentes/Animacao.svelte` toca as faixas de quadros.
+
 Por que cada informação está onde está: [design.md](design.md).
 
 ## Segurança

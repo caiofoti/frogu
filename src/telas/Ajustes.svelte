@@ -65,6 +65,11 @@
         <button class="botao pequeno" class:prim={tema.modo === v} onclick={() => aplicarTema(v)}>{t}</button>
       {/each}
     </div>
+    <div class="chips-linha">
+      {#each [['confortavel', 'Confortável'], ['compacta', 'Compacta']] as [v, t]}
+        <button class="botao pequeno" class:prim={tema.densidade === v} onclick={() => aplicarTema(tema.modo, tema.paleta, v)}>{t}</button>
+      {/each}
+    </div>
     <div class="paletas">
       {#each PALETAS as [v, t]}
         <button class="paleta" data-paleta={v} aria-pressed={tema.paleta === v} onclick={() => aplicarTema(tema.modo, v)}><span class="cor"></span>{t}</button>
@@ -98,7 +103,10 @@
 
   <section class="pedra bloco entra-sobe" style="--i:6">
     <h2><span>Ajuda</span></h2>
-    <button class="botao" onclick={iniciarTour}>Rever a visita guiada</button>
+    <div class="chips-linha">
+      <button class="botao" onclick={iniciarTour}>Rever a visita guiada</button>
+      {#if window.frogu}<button class="botao" onclick={() => window.frogu.alternarMini()}>Janelinha na tela</button>{/if}
+    </div>
   </section>
 
   {#if instalar}

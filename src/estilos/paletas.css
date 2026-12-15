@@ -47,3 +47,9 @@
   --lanterna: light-dark(#a8590a, #f5a742);
   --folha: #56627a; --folha-escura: #2f384a;
 }
+
+/* densidade: mais informação por tela, para quem usa o dia todo */
+:root[data-densidade='compacta'] body { font-size: 13.5px; }
+:root[data-densidade='compacta'] .bloco { padding: .8rem .95rem; gap: .55rem; }
+:root[data-densidade='compacta'] .linha { padding: .4rem 0; }
+:root[data-densidade='compacta'] main { padding: clamp(.8rem, 2vw, 1.6rem); }

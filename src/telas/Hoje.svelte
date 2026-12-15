@@ -8,7 +8,8 @@
   import { carregarExemplo } from '../lib/db/exemplo.js';
   import { brl, num } from '../lib/formato.js';
   import { lerBanco, gravar } from '../estado.svelte.js';
-  import { saldo, entrada as novaEntrada, novaConta, editarGasto, conta as abrirConta, transferir } from '../folhas/abrir.js';
+  import { saldo, entrada as novaEntrada, novaConta, editarGasto, conta as abrirConta, transferir, modelos, novoGasto, reserva, relatorio } from '../folhas/abrir.js';
+  import { alicerces } from '../lib/servicos/alicerces.js';
   import { iniciarTour } from '../tour.js';
   import Vazio from '../componentes/Vazio.svelte';
   import { pagarCartao, pagarItem, receber, ajustarQuantidade } from '../acoes.js';
@@ -36,6 +37,11 @@
   const acaoDe = e => e.tipo === 'entrada' ? () => receber(e.id, e.mes) : e.tipo === 'cartao' ? () => pagarCartao(e.id, e.mes) : () => pagarItem(e.id, e.mes);
 
   const vazioTotal = $derived(!repo.lancamentos(lerBanco()).length && !repo.meses(lerBanco()).some(m => repo.receitas(lerBanco(), m).length));
+
+  const passos = $derived(alicerces(lerBanco()));
+  const feitos = $derived(passos.filter(x => x.ok).length);
+  let fechados = $state(localStorage.passosFechados === '1');
+  const irPara = { saldo, entrada: () => novaEntrada(), fixos: () => novoGasto({ tipoInicial: 'fixo' }), limites: () => { app.tela = 'gastos'; }, reserva: () => reserva(), backup: transferir };
 
   /** Só o que muda uma decisão; sem nada disso, o bloco some. */
   const avisos = $derived.by(() => {
@@ -68,6 +74,7 @@
       <li><b>Resultado</b><span>quanto pode gastar por dia</span></li>
     </ol>
     <div class="chips-linha centro"><button class="botao prim" onclick={saldo}>Começar pelo saldo</button><button class="botao" onclick={() => novaEntrada()}>Adicionar entrada</button><button class="botao" onclick={novaConta}>Adicionar cartão</button></div>
+    <div class="chips-linha centro"><button class="botao" onclick={modelos}>Começar com um modelo</button></div>
     <div class="chips-linha centro"><button class="ligacao" onclick={iniciarTour}>Fazer a visita guiada</button><button class="ligacao" onclick={transferir}>Trazer dados de outro aparelho</button><button class="ligacao" onclick={() => gravar(d => carregarExemplo(d))}>Ver com exemplo</button></div>
   </section>
 {:else}
@@ -157,6 +164,15 @@
 
   {#if cartoes.length || avisos.length}
     <aside class="cartoes entra-sobe" style="--i:3">
+      {#if !fechados && feitos < passos.length}
+        <h2 class="rotulo">Primeiros passos · {feitos} de {passos.length}</h2>
+        <div class="pedra avisos passos-lista">
+          {#each passos as x}
+            <button class="linha" class:feito={x.ok} onclick={irPara[x.id]}><span class="marca">{x.ok ? '✓' : ''}</span><span class="texto"><span class="nome">{x.titulo}</span></span></button>
+          {/each}
+          <div class="linha"><button class="ligacao" onclick={modelos}>Usar um modelo</button><button class="ligacao" onclick={() => { fechados = true; localStorage.passosFechados = '1'; }}>Dispensar</button></div>
+        </div>
+      {/if}
       {#if avisos.length}
         <h2 class="rotulo">Atenção</h2>
         <div class="pedra avisos">
@@ -236,6 +252,10 @@
   .passos li::before { content: counter(p); color: var(--acento); font-weight: 800; }
   .passos span { color: var(--tinta2); }
   .centro { justify-content: center; }
+  .passos-lista .marca { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borda); display: grid; place-items: center; font-size: .75rem; font-weight: 800; flex: none; }
+  .passos-lista .feito .marca { background: var(--acento); border-color: transparent; color: var(--sobre-acento); }
+  .passos-lista .feito .nome { color: var(--tinta2); text-decoration: line-through; }
+  .passos-lista div.linha { justify-content: space-between; }
   .plastico .trilho { background: var(--borda); margin: 0; }
   .quem { display: flex; align-items: center; gap: .7rem; }
 

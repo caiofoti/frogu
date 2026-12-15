@@ -312,3 +312,19 @@ test('pacote ignora nomes de coluna desconhecidos em vez de ir para o SQL', asyn
   }));
   assert.strictEqual(db.um('SELECT COUNT(*) AS n FROM conta WHERE nome=?', ['X']).n, 1);
 });
+
+test('modelo cria entrada, fixos preenchidos, limites e reserva; ignora o que está em branco e não duplica', async () => {
+  const db = await bancoTeste();
+  const { aplicarModelo } = await mod('servicos/modelos.js');
+  const { MODELOS } = await mod('config/modelos.js');
+  const repo = await mod('db/repositorio.js');
+  const modelo = MODELOS.find(m => m.id === 'sozinho');
+  const fixos = [{ descricao: 'Luz', categoria: 'Contas da casa', valor: 15000 }, { descricao: 'Água', categoria: 'Contas da casa', valor: 0 }];
+
+  const criados = aplicarModelo(db, modelo, { renda: 400000, fixos });
+  assert.strictEqual(criados, 2); // salário + Luz; Água estava em branco
+  assert.strictEqual(repo.orcamentos(db).find(o => o.categoria === 'Mercado').limite, 60000); // 15% de 4.000,00
+  assert.strictEqual(repo.objetivos(db)[0].alvo, 1200000); // 3 meses de renda
+
+  assert.strictEqual(aplicarModelo(db, modelo, { renda: 400000, fixos }), 0, 'repetir não duplica');
+});

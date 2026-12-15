@@ -19,3 +19,6 @@ dist/
 android/
 .DS_Store
 release/
+
+# originais das ilustrações (os arquivos prontos ficam em public/icons)
+ilustracoes/

@@ -1,4 +1,4 @@
-import { indiceMes, somarMeses } from './meses.js';
+import { indiceMes, somarMeses, diasNoMes } from './meses.js';
 
 export const soma = l => l.reduce((t, x) => t + x.valor, 0);
 export const agrupar = (l, chave) => l.reduce((o, x) => ((o[x[chave]] = (o[x[chave]] || 0) + x.valor), o), {});
@@ -60,7 +60,6 @@ export function parcelasAbertas(lancamentos, mes) {
     .filter(l => l.restantes > 0).sort((a, b) => a.fim - b.fim || b.valor - a.valor);
 }
 
-const diasNoMes = mes => new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate();
 
 /**
  * Compras de um mês. Fatura, estorno e transferência não são consumo.

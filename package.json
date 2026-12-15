@@ -1,6 +1,6 @@
 {
   "name": "frogu",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Finanças pessoais no seu computador: quanto dá para gastar hoje e o que vem pela frente.",
   "private": true,
   "type": "module",

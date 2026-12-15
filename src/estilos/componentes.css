@@ -54,3 +54,7 @@ button.linha:hover .nome { color: var(--acento); }
 .alvenaria { columns: 2 380px; column-gap: 1.2rem; }
 .alvenaria > * { break-inside: avoid; margin-bottom: 1.2rem; }
 .alvenaria.tres { columns: 3 340px; }
+@media (max-width: 600px) {
+  .tabela { font-size: .8rem; }
+  .tabela th, .tabela td { padding: .45rem .35rem; }
+}

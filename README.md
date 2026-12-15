@@ -23,13 +23,15 @@ Em outro sistema, `npm run servir` e abra http://localhost:4780 no navegador; el
 
 ## Começar
 
-Na primeira abertura, a tela de boas-vindas mostra os quatro passos: informar o **saldo**, as **entradas**, as **contas** (cartões, parcelas e gastos fixos) e ver **quanto pode gastar por dia**. Há também uma visita guiada e um modo com dados de exemplo.
+Na primeira abertura, a tela de boas-vindas mostra os quatro passos: informar o **saldo**, as **entradas**, as **contas** (cartões, parcelas e gastos fixos) e ver **quanto pode gastar por dia**. Quem não sabe por onde começar escolhe um **modelo** (morando sozinho, família, estudante, autônomo ou aposentado): o Frogu sugere os gastos fixos, cria limites por categoria e uma meta de reserva de emergência. Há também uma visita guiada, uma lista de **primeiros passos** na tela Hoje e um modo com dados de exemplo.
+
+O botão **+** abre o cadastro de tudo: gasto, entrada, cartão ou conta, poupança, dívida ou financiamento e meta.
 
 | Tela | Para quê |
 |---|---|
 | **Hoje** | Quanto gastar por dia, o que vence e o que entra |
-| **Mês** | Entradas, contas e quanto sobra |
-| **Gastos** | Compras por categoria e limites |
+| **Mês** | Entradas, contas, quanto sobra e a leitura do mês (regra 50/30/20) |
+| **Gastos** | Ritmo diário, padrões, categorias e limites |
 | **Futuro** | Próximos meses, parcelas, metas e reserva |
 | **Ajustes** | Cartões, poupança, temas, senha, imposto de renda e dados |
 
@@ -48,7 +50,8 @@ Os aparelhos não sincronizam sozinhos: cada envio traz o estado completo do mom
 
 ## Mais recursos
 
-- **Temas:** Pântano, Oceano, Entardecer, Papel e Grafite, nos modos claro e escuro.
+- **Temas:** Pântano, Oceano, Entardecer, Papel e Grafite, nos modos claro e escuro, em densidade confortável ou compacta.
+- **Janelinha:** no app desktop, uma pequena janela sempre à vista com o quanto pode gastar hoje e os próximos vencimentos (**Ajustes > Janelinha na tela**, ou o ícone da bandeja).
 - **Senha:** protege os dados guardados no aparelho com criptografia. Sem a senha não há recuperação.
 - **Imposto de renda:** marque gastos de saúde, educação, previdência e pensão ao registrar; **Ajustes > Imposto de renda** lista tudo por ano.
 - **Relatório do mês** em PDF, por e-mail ou copiado.

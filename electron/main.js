@@ -1,6 +1,6 @@
 // Aplicativo desktop: uma janela própria servindo o app compilado (dist/) por um protocolo local.
 // Nada de servidor aberto na rede e nada de janela de terminal.
-import { app, BrowserWindow, protocol, shell, session, Menu } from 'electron';
+import { app, BrowserWindow, protocol, shell, session, Menu, Tray, ipcMain, nativeImage } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,15 +37,11 @@ async function servir(req) {
   return resposta(fs.readFileSync(arquivo), TIPOS[path.extname(arquivo).toLowerCase()] ?? 'application/octet-stream');
 }
 
-function criarJanela() {
-  const janela = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 380, minHeight: 560, show: false, title: 'Frogu',
-    backgroundColor: '#0a110f', icon: path.join(raiz, 'build', 'icon.ico'),
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
-  });
-  janela.once('ready-to-show', () => janela.show());
-  janela.loadURL(`${ORIGEM}/`);
+const icone = path.join(raiz, 'build', 'icon.ico');
+const preferencias = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(aqui, 'preload.cjs') };
+let principal = null, mini = null, bandeja = null;
 
+function protegerNavegacao(janela) {
   // só o próprio app abre aqui; e-mail vai para o programa de e-mail, o resto é ignorado
   janela.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('mailto:')) shell.openExternal(url);
@@ -54,23 +50,68 @@ function criarJanela() {
   janela.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith(ORIGEM)) { e.preventDefault(); if (url.startsWith('mailto:')) shell.openExternal(url); }
   });
+}
+
+/** Janelinha sempre à vista, sem moldura, para deixar num canto da tela. */
+function alternarMini() {
+  if (mini) { mini.close(); return; }
+  mini = new BrowserWindow({
+    width: 300, height: 190, minWidth: 240, minHeight: 150, frame: false, alwaysOnTop: true, skipTaskbar: true, show: false,
+    backgroundColor: '#0a110f', icon: icone, title: 'Frogu mini', webPreferences: preferencias,
+  });
+  mini.once('ready-to-show', () => mini.show());
+  mini.on('closed', () => { mini = null; });
+  protegerNavegacao(mini);
+  mini.loadURL(`${ORIGEM}/#mini`);
+}
+
+function abrirPrincipal() {
+  if (!principal) { principal = criarJanela(); return; }
+  if (principal.isMinimized()) principal.restore();
+  principal.show();
+  principal.focus();
+}
+
+function criarBandeja() {
+  bandeja = new Tray(nativeImage.createFromPath(icone));
+  bandeja.setToolTip('Frogu');
+  bandeja.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Abrir o Frogu', click: abrirPrincipal },
+    { label: 'Janelinha', click: alternarMini },
+    { type: 'separator' },
+    { label: 'Sair', click: () => app.quit() },
+  ]));
+  bandeja.on('click', abrirPrincipal);
+}
+
+function criarJanela() {
+  const janela = new BrowserWindow({
+    width: 1280, height: 820, minWidth: 380, minHeight: 560, show: false, title: 'Frogu',
+    backgroundColor: '#0a110f', icon: icone, webPreferences: preferencias,
+  });
+  janela.once('ready-to-show', () => janela.show());
+  janela.on('closed', () => { principal = null; });
+  janela.loadURL(`${ORIGEM}/`);
+  protegerNavegacao(janela);
   return janela;
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => {
-    const [janela] = BrowserWindow.getAllWindows();
-    if (janela) { if (janela.isMinimized()) janela.restore(); janela.focus(); }
-  });
+  app.on('second-instance', abrirPrincipal);
 
   app.whenReady().then(() => {
     if (!fs.existsSync(path.join(dist, 'index.html'))) { console.error('Falta compilar: rode "npm run build".'); return app.quit(); }
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_, __, devolver) => devolver(false));
     protocol.handle('frogu', servir);
-    criarJanela();
+    ipcMain.handle('mini:alternar', alternarMini);
+    ipcMain.handle('principal:abrir', abrirPrincipal);
+    criarBandeja();
+    abrirPrincipal();
+    if (process.argv.includes('--mini')) alternarMini();
   });
 
+  // a janela principal fecha o app; a janelinha sozinha não mantém nada aberto
   app.on('window-all-closed', () => app.quit());
 }

@@ -15,4 +15,4 @@ export const CORES_SERIE = 4;                // cores validadas em css/tokens.cs
 export const IR_TIPOS = { saude: 'Saúde', educacao: 'Educação', previdencia: 'Previdência (PGBL)', pensao: 'Pensão alimentícia', outros: 'Outros' };
 export const IR_LIMITE_EDUCACAO = 356150;
 export const MINUTOS_PARA_TRANCAR = 2;
-export const TIPOS_CONTA = { cartao: 'Cartão', outro: 'Outra', folha: 'Folha de pagamento' };
+export const TIPOS_CONTA = { cartao: 'Cartão', outro: 'Conta ou dinheiro', folha: 'Folha de pagamento' };

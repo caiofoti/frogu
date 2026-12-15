@@ -12,7 +12,7 @@
   import Ajustes from './telas/Ajustes.svelte';
   import Folha from './componentes/Folha.svelte';
   import Bloqueio from './componentes/Bloqueio.svelte';
-  import { novoGasto } from './folhas/abrir.js';
+  import { novoGasto, cadastrar } from './folhas/abrir.js';
 
   const TELAS = [
     { id: 'hoje', rotulo: 'Hoje', icone: 'inicio', componente: Hoje },
@@ -49,7 +49,7 @@
     <nav aria-label="Telas">
       <div class="marca"><img src="/icons/frogu-192.png" alt="" /><b>Frogu</b></div>
       {#each TELAS as t, n}
-        {#if n === 2}<button class="novo" data-tour="novo" onclick={() => novoGasto()} title="Novo gasto (N)" aria-label="Novo gasto"><Icone nome="mais" tamanho={26} /></button>{/if}
+        {#if n === 2}<button class="novo" data-tour="novo" onclick={cadastrar} title="Cadastrar (N: novo gasto)" aria-label="Cadastrar"><Icone nome="mais" tamanho={26} /></button>{/if}
         <button class="aba" data-tour={t.id} aria-current={app.tela === t.id} onclick={() => (app.tela = t.id)} title={t.rotulo}>
           <Icone nome={t.icone} /><span>{t.rotulo}</span>
         </button>

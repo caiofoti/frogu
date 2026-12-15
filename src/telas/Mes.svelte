@@ -2,6 +2,8 @@
   // Mês: para onde vai o que entra, conta por conta, em gavetas ou numa tabela única.
   import * as repo from '../lib/db/repositorio.js';
   import { caixaDoMes } from '../lib/servicos/sobra.js';
+  import { analise } from '../lib/servicos/analise.js';
+  import Leitura from '../componentes/Leitura.svelte';
   import { balanco, soma, semFolha } from '../lib/dominio/calculos.js';
   import { nomeMes, mesDeHoje } from '../lib/dominio/meses.js';
   import { brl, num } from '../lib/formato.js';
@@ -39,6 +41,7 @@
   const ordenar = por => { ordem = { por, cresc: ordem.por === por ? !ordem.cresc : por !== 'valor' }; };
   const detalhe = i => [i.categoria, i.parcela ? `${i.parcela}/${i.parc_total}` : i.qtd != null ? `${i.qtd} × ${num(i.unitario)}` : i.tipo === 'Fixo' ? 'fixo' : ''].filter(Boolean).join(' · ');
 
+  const leitura = $derived(analise(db, app.mes));
   const de = tipo => soma(gastos.filter(i => i.tipo === tipo));
   const partes = $derived([['Folha', b.descontos, 'folha'], ['Parcelas', de('Parcelado'), 'parcelas'], ['Fixos', de('Fixo'), 'fixos'],
     ['Avulsos', de('Avulso'), 'avulsos'], ['Sobra', Math.max(0, b.sobra), 'sobra']].filter(([, v]) => v > 0));
@@ -89,6 +92,7 @@
         </div>
       </details>
     {/if}
+    {#if leitura}<Leitura dados={leitura} />{/if}
   </div>
 
   <section class="pedra bloco contas entra-sobe" style="--i:2">

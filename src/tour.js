@@ -5,7 +5,7 @@ import './estilos/tour.css';
 
 const PASSOS = [
   ['[data-tour=hoje]', 'Hoje', 'Quanto você pode gastar por dia, o que vence e o que vai entrar.'],
-  ['[data-tour=novo]', 'Novo gasto', 'Registre uma compra, uma parcela ou uma conta fixa. No computador, a tecla N abre.'],
+  ['[data-tour=novo]', 'Cadastrar', 'Gasto, entrada, cartão, poupança, dívida ou meta. No computador, a tecla N abre um novo gasto.'],
   ['[data-tour=mes]', 'Mês', 'Entradas, contas e quanto sobra em cada mês.'],
   ['[data-tour=gastos]', 'Gastos', 'Suas compras por categoria, com limites.'],
   ['[data-tour=futuro]', 'Futuro', 'Os próximos meses, parcelas, metas e reserva.'],

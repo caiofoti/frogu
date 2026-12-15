@@ -2,7 +2,8 @@
   // Gastos: o ritmo do mês, para onde foi e cada compra.
   import * as repo from '../lib/db/repositorio.js';
   import { soma, gastosDoMes } from '../lib/dominio/calculos.js';
-  import { mesDeHoje, somarMeses, nomeMes, diaMes, diaSemana } from '../lib/dominio/meses.js';
+  import { mesDeHoje, somarMeses, nomeMes, diaMes, diaSemana, diasNoMes } from '../lib/dominio/meses.js';
+  import { leituraGastos } from '../lib/servicos/analise.js';
   import { proximos, hojeIso } from '../lib/servicos/projecao.js';
   import { brl, num } from '../lib/formato.js';
   import { app, lerBanco } from '../estado.svelte.js';
@@ -22,6 +23,7 @@
   const tetos = $derived(Object.fromEntries(repo.orcamentos(db).map(o => [o.categoria, o.limite])));
   const antes = $derived(Object.fromEntries(anterior.categorias));
 
+  const frases = $derived(leituraGastos(atual, anterior, diasNoMes(app.mes)));
   const alerta = $derived(pode != null ? atual.porDia > pode : atual.porDia > anterior.porDia && anterior.total > 0);
   const dif = $derived(atual.porDia - anterior.porDia);
   const serie = $derived(atual.serie.map(d => ({ rotulo: diaMes(d.data), valor: d.valor, dica: `${diaMes(d.data)}: ${brl(d.valor)}` })));
@@ -45,9 +47,10 @@
     <button class="botao prim largo" onclick={() => novoGasto()}>Novo gasto</button></section>
 {:else}
   <div class="gastos">
-    <div class="alvenaria">
+    <div class="duas-colunas">
+    <div class="coluna">
     <section class="pedra ritmo entra-sobe">
-      <img class="lupa" src="/icons/mascote/lupa.webp" alt="" />
+      
       <span class="rotulo">Gasto por dia em {nomeMes(app.mes)}</span>
       <strong class="valor" class:alerta><Contar valor={atual.porDia} /></strong>
       <p>
@@ -59,6 +62,16 @@
       <div class="duas"><div><span class="rotulo">Total</span><b class="valor">{brl(atual.total)}</b></div><div><span class="rotulo">Miudezas até R$ 20</span><b class="valor">{brl(atual.miudezas)}</b></div></div>
     </section>
 
+    {#if frases.length}
+      <section class="pedra bloco entra-sobe" style="--i:1">
+        <h2><span>O que chama atenção</span></h2>
+        <ul class="frases">{#each frases as f}<li class={f.tom}>{f.texto}</li>{/each}</ul>
+      </section>
+    {/if}
+
+    </div>
+
+    <div class="coluna">
     <section class="pedra bloco entra-sobe" style="--i:1">
       <h2><span>Por categoria</span></h2>
       {#each linhas as [nome, v]}
@@ -73,7 +86,6 @@
       {/each}
       <p class="nota">Toque em uma categoria para pôr um limite mensal.</p>
     </section>
-
     <section class="pedra bloco entra-sobe" style="--i:2">
       <h2><span>Maiores destinos</span></h2>
       <div class="lista">
@@ -82,6 +94,7 @@
         {/each}
       </div>
     </section>
+    </div>
 
     </div>
 
@@ -119,5 +132,10 @@
   .categoria .texto { flex: 1; display: grid; gap: .25rem; min-width: 0; }
   .par-linha { display: flex; justify-content: space-between; gap: .5rem; }
   h3 { display: flex; justify-content: space-between; font-size: .95rem; margin-top: .4rem; }
-  @media (max-width: 900px) { .lupa { width: 80px; } }
+  .duas-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; align-items: start; }
+  .frases { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .frases li { padding: .6rem .8rem; background: var(--fundo); border-radius: 4px 12px 12px 4px; border-left: 3px solid var(--borda); font-size: .9rem; }
+  .frases .bom { border-left-color: var(--entra); }
+  .frases .atencao { border-left-color: var(--lanterna); }
+  @media (max-width: 900px) { .lupa { width: 64px; } .duas-colunas { grid-template-columns: 1fr; } }
 </style>
