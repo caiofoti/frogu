@@ -36,6 +36,10 @@
   const quando = data => { const n = diasEntre(p.hoje, data); return n < 0 ? 'atrasado' : n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`; };
   const acaoDe = e => e.tipo === 'entrada' ? () => receber(e.id, e.mes) : e.tipo === 'cartao' ? () => pagarCartao(e.id, e.mes) : () => pagarItem(e.id, e.mes);
 
+  const marcados = $derived(repo.marcados(lerBanco()));
+  let verMarcados = $state(false);
+  const desfazerMarca = m => gravar(db => repo.desmarcar(db, m));
+
   const vazioTotal = $derived(!repo.lancamentos(lerBanco()).length && !repo.meses(lerBanco()).some(m => repo.receitas(lerBanco(), m).length));
 
   const passos = $derived(alicerces(lerBanco()));
@@ -160,6 +164,20 @@
     {#if p.eventos.length > visiveis.length || tudo}
       <button class="botao largo" onclick={() => (tudo = !tudo)}>{tudo ? 'Mostrar menos' : `Mostrar mais ${p.eventos.length - visiveis.length}`}</button>
     {/if}
+    {#if marcados.length}
+      <button class="ligacao" onclick={() => (verMarcados = !verMarcados)}>{verMarcados ? 'Esconder marcados' : `Ver o que já foi marcado (${marcados.length})`}</button>
+      {#if verMarcados}
+        <ul class="pedra marcados">
+          {#each marcados as m (m.tipo + m.id + m.mes)}
+            <li>
+              <span class="texto"><span>{m.nome}</span><small>{m.tipo === 'entrada' ? 'recebido' : 'pago'} · {m.mes.slice(5)}/{m.mes.slice(2, 4)}{#if !m.valor} · já estava no saldo{/if}</small></span>
+              <b class="valor">{m.valor ? num(m.valor) : ''}</b>
+              <button class="botao" onclick={() => desfazerMarca(m)}>Desmarcar</button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    {/if}
   </section>
 
   {#if cartoes.length || avisos.length}
@@ -237,6 +255,11 @@
   .contador { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; margin-top: .2rem; }
   .contador button { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--borda); background: var(--pedra-2); font-weight: 800; }
   .largo { width: 100%; }
+  .marcados { list-style: none; margin: 0; padding: .4rem .8rem; display: grid; }
+  .marcados li { display: flex; align-items: center; gap: .8rem; padding: .5rem 0; border-bottom: 1px dashed var(--borda); }
+  .marcados li:last-child { border: 0; }
+  .marcados .texto { flex: 1; display: grid; min-width: 0; }
+  .marcados small { color: var(--tinta2); }
   .vazio { display: grid; justify-items: center; padding: 2rem; gap: .5rem; }
 
   .cartoes { display: grid; gap: .8rem; position: sticky; top: 1.4rem; }

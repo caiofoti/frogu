@@ -96,6 +96,16 @@ export const objetivos = db => db.query('SELECT * FROM objetivo ORDER BY prazo')
 export const itensPagos = (db, mes) => new Set(db.query('SELECT lancamento_id FROM pagamento_item WHERE mes=?', [mes]).map(r => r.lancamento_id));
 export const alternarItemPago = (db, id, mes, valor) => alternar(db, 'pagamento_item', 'lancamento_id', id, mes, valor, -1);
 
+/** O que já foi marcado como pago ou recebido, o mais recente primeiro (a ordem de gravação vale como histórico). */
+export const marcados = (db, limite = 30) => db.query(`
+  SELECT * FROM (
+    SELECT 'item' AS tipo, p.rowid AS ordem, l.id, l.descricao AS nome, p.mes, p.valor FROM pagamento_item p JOIN lancamento l ON l.id = p.lancamento_id
+    UNION ALL SELECT 'conta', p.rowid, c.id, 'Fatura ' || c.nome, p.mes, p.valor FROM pagamento p JOIN conta c ON c.id = p.conta_id
+    UNION ALL SELECT 'entrada', r.rowid, e.id, e.descricao, r.mes, r.valor FROM recebimento r JOIN receita e ON e.id = r.receita_id
+  ) ORDER BY ordem DESC LIMIT ?`, [limite]);
+export const desmarcar = (db, m) =>
+  (m.tipo === 'item' ? alternarItemPago : m.tipo === 'conta' ? alternarPago : alternarRecebido)(db, m.id, m.mes, m.valor);
+
 const PAGAMENTOS = { conta: ['pagamento', 'conta_id'], item: ['pagamento_item', 'lancamento_id'] };
 /** O dinheiro já tinha saído antes de informar o saldo: mantém pago sem descontar de novo. */
 export function jaEstavaNoSaldo(db, tipo, id, mes) {
