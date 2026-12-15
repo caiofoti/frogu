@@ -5,6 +5,8 @@ Fundo magenta (#FF00FF) vira transparente.
   nome__4x2.png            -> public/icons/animacoes/nome.webp    (folha de quadros 4 colunas x 2 linhas,
                               refeita como uma faixa horizontal) e registro em src/lib/config/animacoes.json
   nome__4x2__12fps.png     -> o mesmo, com 12 quadros por segundo (padrão 8)
+  grade__3x2__a-b-c-d-e-f.png -> folha de ícones (3 colunas x 2 linhas) cortada em a.webp, b.webp...
+                              na ordem de leitura; vários ícones numa só imagem
 
 Uso: python ferramentas/ilustracoes.py [pasta]   (padrão: ilustracoes/)
 """
@@ -53,6 +55,17 @@ def unica(arquivo, destino):
     return arquivo.stem
 
 
+def grade(arquivo, colunas, linhas, nomes, destino):
+    folha = sem_fundo(Image.open(arquivo))
+    if len(nomes) != colunas * linhas:
+        raise ValueError(f'{arquivo.name}: {colunas}x{linhas} células, mas {len(nomes)} nomes')
+    w, h = folha.width // colunas, folha.height // linhas
+    for i, nome in enumerate(nomes):
+        c, l = i % colunas, i // colunas
+        cabe(recortar_rente(folha.crop((c * w, l * h, (c + 1) * w, (l + 1) * h))), LADO_UNICA).save(destino / f'{nome}.webp', quality=92, method=6)
+    return nomes
+
+
 def animacao(arquivo, colunas, linhas, fps, destino, registro):
     nome = arquivo.stem.split('__')[0]
     folha = sem_fundo(Image.open(arquivo))
@@ -85,8 +98,11 @@ def main():
 
     for arquivo in sorted(p for p in pasta.iterdir() if p.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}):
         m = re.fullmatch(r'(.+?)__(\d+)x(\d+)(?:__(\d+)fps)?', arquivo.stem)
+        g = re.fullmatch(r'grade__(\d+)x(\d+)__(.+)', arquivo.stem)
         try:
-            if m:
+            if g:
+                print('grade   ', ', '.join(grade(arquivo, int(g[1]), int(g[2]), g[3].split('-'), imagens)))
+            elif m:
                 nome, n = animacao(arquivo, int(m[2]), int(m[3]), int(m[4] or 8), animacoes, registro)
                 print(f'animação {nome}: {n} quadros')
             else:
