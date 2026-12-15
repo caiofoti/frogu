@@ -80,7 +80,7 @@
             <span class="texto"><span class="nome">{r.descricao}</span><small>{[r.dia && `dia ${r.dia}`, r.recorrente ? 'todo mês' : 'só neste mês'].filter(Boolean).join(' · ')}</small></span>
             <b class="valor entra">{brl(r.valor)}</b>
           </button>
-        {:else}<Vazio texto="Nenhuma entrada neste mês." />{/each}
+        {:else}<Vazio cena="entradas" texto="Nenhuma entrada neste mês." />{/each}
       </div>
       <button class="botao largo" onclick={() => entrada()}>Adicionar entrada</button>
     </section>

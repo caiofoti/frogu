@@ -82,7 +82,7 @@ export const SECOES = {
 export function relatorio(db, mes, escolhidas = Object.keys(SECOES)) {
   const d = dados(db, mes);
   const pendencias = repo.pendencias(db);
-  return `<header><img src="/icons/mascote/mapa.webp" alt=""><div><h1>${nomeMes(mes)}</h1><p>Frogu · gerado em ${new Date().toLocaleDateString('pt-BR')}</p></div></header>
+  return `<header><img src="/icons/frogu-192.png" alt=""><div><h1>${nomeMes(mes)}</h1><p>Frogu · gerado em ${new Date().toLocaleDateString('pt-BR')}</p></div></header>
     ${conclusoes(d)}
     ${escolhidas.map(id => SECOES[id][1](d)).join('')}
     ${pendencias.length ? bloco('A confirmar', `<ul>${pendencias.map(p => `<li><b>${esc(p.descricao)}</b>: ${esc(p.revisar)}</li>`).join('')}</ul>`) : ''}`;

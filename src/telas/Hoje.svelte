@@ -64,7 +64,7 @@
 
 {#if vazioTotal}
   <section class="pedra boas entra-sobe">
-    <Sapo acao="feliz" tamanho={140} />
+    <Sapo acao="parado" tamanho={140} />
     <h2>Bem-vindo ao Frogu</h2>
     <p>Seu controle financeiro, com dados só neste aparelho.</p>
     <ol class="passos">
@@ -100,7 +100,7 @@
         <button class="botao" onclick={saldo}>Informar saldo</button>
       {/if}
     </VitoriaRegia>
-    <div class="sapo-lugar"><Sapo acao={folga && !porDia ? 'parado' : 'feliz'} tamanho={150} /></div>
+    <div class="sapo-lugar"><Sapo acao={folga && !porDia ? 'preocupado' : 'parado'} tamanho={150} /></div>
   </section>
 
   <section class="numeros entra-sobe" style="--i:1">
@@ -125,7 +125,7 @@
   <section class="agenda entra-sobe" style="--i:2">
     <h2 class="rotulo">Agenda</h2>
     {#if !p.eventos.length}
-      <div class="pedra vazio"><Sapo tamanho={90} /><p>Nada pendente nos próximos meses.</p></div>
+      <div class="pedra vazio"><Sapo acao="dormindo" tamanho={90} /><p>Nada pendente nos próximos meses.</p></div>
     {/if}
     {#each dias as [data, doDia]}
       <h3 class:atrasado={doDia[0].atrasado}>{diaSemana(data)}, {diaMes(data)} <small>{quando(data)}</small></h3>

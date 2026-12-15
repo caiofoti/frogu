@@ -48,7 +48,7 @@
 </script>
 
 {#if !linhas}
-  <Vazio cena="puxando" texto="Fatura do cartão ou extrato em CSV." />
+  <Vazio acao="moedas" texto="Fatura do cartão ou extrato em CSV." />
   <Escolha rotulo="De qual conta?" bind:valor={contaId} opcoes={contas.map(c => [c.id, c.nome])} />
   <Escolha rotulo="Mês do pagamento" bind:valor={mes} opcoes={meses.map(m => [m, nomeMes(m)])} />
   <label class="botao prim largo arquivo">Escolher arquivo<input type="file" accept=".csv,text/csv,text/plain" onchange={ler} hidden /></label>

@@ -10,6 +10,7 @@
   import { app, lerBanco, gravar } from '../estado.svelte.js';
   import { editarGasto, objetivo, pivo } from '../folhas/abrir.js';
   import Cabecalho from '../componentes/Cabecalho.svelte';
+  import Sapo from '../componentes/Sapo.svelte';
   import Pilhas from '../componentes/Pilhas.svelte';
   import Avatar from '../componentes/Avatar.svelte';
   import Trilho from '../componentes/Trilho.svelte';
@@ -62,7 +63,7 @@
 <Cabecalho titulo="Próximos meses" />
 
 {#if vazio}
-  <section class="pedra bloco"><Vazio cena="mapa" texto="Lance o salário e as contas para ver os próximos meses." /></section>
+  <section class="pedra bloco"><Vazio acao="pensando" texto="Lance o salário e as contas para ver os próximos meses." /></section>
 {:else}
   <div class="futuro">
     <section class="pedra bloco entra-sobe">
@@ -92,7 +93,7 @@
     </section>
 
     <section class="pedra bloco entra-sobe" style="--i:2">
-      <h2><span>Posso comprar?</span><img class="mini" src="/icons/mascote/vitrine.webp" alt="" /></h2>
+      <h2><span>Posso comprar?</span><Sapo acao="pensando" tamanho={56} /></h2>
       <div class="par"><Campo rotulo="Valor total" bind:valor={totalSim} inputmode="decimal" placeholder="0,00" /><Campo rotulo="Parcelas" bind:valor={parcelasSim} type="number" min="1" max="48" /></div>
       <Escolha rotulo="1º pagamento" bind:valor={inicioSim} opcoes={lista.map(m => [m, nomeMes(m)])} />
       {#if sim}
@@ -123,7 +124,7 @@
 
     <section class="pedra bloco entra-sobe" style="--i:4">
       <h2><span>Parcelas</span></h2>
-      {#if !abertas.length}<Vazio cena="pulando" texto="Nenhum parcelamento em aberto." />
+      {#if !abertas.length}<Vazio acao="feliz" texto="Nenhum parcelamento em aberto." />
       {:else}
         <div class="numeros">
           <div><span class="rotulo">Falta pagar</span><b class="valor">{brl(abertas.reduce((t, l) => t + l.saldo, 0))}</b></div>

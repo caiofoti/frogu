@@ -24,7 +24,7 @@
   <div class="modelos">
     {#each MODELOS as m}
       <button class="modelo" onclick={() => (modelo = m)}>
-        <b>{m.nome}</b><small>{m.resumo}</small>
+        <img src="/icons/ilustracoes/{m.desenho}.webp" alt="" /><b>{m.nome}</b><small>{m.resumo}</small>
       </button>
     {/each}
   </div>
@@ -54,6 +54,7 @@
   .modelo { display: grid; gap: .2rem; text-align: left; padding: .9rem 1rem; background: var(--fundo); border: 1.5px solid var(--borda); border-radius: 16px; transition: border-color .15s, transform .15s var(--curva); }
   .modelo:hover { border-color: var(--acento); transform: translateY(-2px); }
   .modelo small { color: var(--tinta2); }
+  .modelo img { width: 64px; height: 64px; object-fit: contain; margin-bottom: .2rem; }
   h3 { font-size: .95rem; font-weight: 800; }
   .itens { display: grid; gap: .5rem; }
   .item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

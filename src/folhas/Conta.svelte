@@ -44,7 +44,7 @@
   }
 </script>
 
-{#if retrato?.limite_disponivel <= 0}<Vazio cena="tesoura" texto="Sem limite. Hora de segurar." />{/if}
+{#if retrato?.limite_disponivel <= 0}<Vazio acao="preocupado" texto="Sem limite. Hora de segurar." />{/if}
 <form class="grade-form" onsubmit={salvar}>
   {#if cartao}
     <div class="par"><Campo rotulo="Fatura informada" bind:valor={informada} inputmode="decimal" /><Campo rotulo="Limite livre" bind:valor={livre} inputmode="decimal" /></div>

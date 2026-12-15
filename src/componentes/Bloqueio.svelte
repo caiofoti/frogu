@@ -14,7 +14,7 @@
 </script>
 
 <form class="pedra bloqueio" onsubmit={abrir}>
-  <Sapo acao="parado" tamanho={110} />
+  <Sapo acao="cadeado" tamanho={120} />
   <h1>Frogu trancado</h1>
   <Campo rotulo="Senha" bind:valor={senha} type="password" autocomplete="current-password" autofocus required />
   {#if erro}<p class="erro-form" role="alert">{erro}</p>{/if}

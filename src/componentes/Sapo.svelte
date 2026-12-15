@@ -1,8 +1,17 @@
 <script>
-  // Sapo desenhado em SVG. `acao` troca a animação: parado, pulando, carregando, feliz.
+  // O mascote. `acao` escolhe a animação em faixa de quadros; sem ela, o sapo desenhado em SVG.
+  import Animacao from './Animacao.svelte';
+  import animacoes from '../lib/config/animacoes.json';
+
+  const ANIMACAO = { parado: 'sapo-parado', feliz: 'sapo-festa', carregando: 'sapo-moedas', preocupado: 'sapo-preocupado',
+    dormindo: 'sapo-dormindo', cadeado: 'sapo-cadeado', pensando: 'sapo-pensando', lupa: 'sapo-lupa' };
   let { acao = 'parado', tamanho = 120 } = $props();
+  const nome = $derived(animacoes[ANIMACAO[acao]] ? ANIMACAO[acao] : null);
 </script>
 
+{#if nome}
+  <Animacao {nome} tamanho={Math.round(tamanho * .95)} />
+{:else}
 <svg class="sapo {acao}" width={tamanho} height={tamanho * 0.8} viewBox="0 0 150 120" role="img" aria-label="Frogu, o sapo">
   <ellipse class="sombra" cx="75" cy="112" rx="42" ry="6" />
   <g class="corpo">
@@ -21,6 +30,7 @@
     <ellipse class="papo" cx="75" cy="84" rx="14" ry="8" />
   </g>
 </svg>
+{/if}
 
 <style>
   .pele { fill: var(--sapo); }

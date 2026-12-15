@@ -28,7 +28,7 @@ src/
   folhas/         formulários e detalhes (painel lateral no desktop, gaveta no celular)
   componentes/    sapo animado, gráficos, campos, avatar
   estilos/        tema base, paletas, peças comuns, impressão do relatório
-public/           ícones, ilustrações do mascote, manifesto e service worker
+public/           ícones, animações do sapo (faixas de quadros), ilustrações, manifesto e service worker
 electron/         janela do app desktop
 ferramentas/      plugins do Vite, leitura dos dados locais
 testes/           regras de negócio (node:test)

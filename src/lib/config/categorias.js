@@ -1,9 +1,9 @@
 // Categorias sugeridas, o desenho de cada uma (icons/objetos) e a comemoração ao pagar.
 export const CATEGORIAS = [
-  ['Moradia', 'predio'], ['Contas da casa', 'sino'], ['Alimentação', 'ramen'], ['Mercado', 'feira'], ['Transporte', 'onibus'], ['Viagem', 'mala', 'ferias'],
-  ['Compras', 'sacola'], ['Assinaturas', 'calendario'], ['Saúde', 'coracao', 'diva'], ['Estudos', 'livros'], ['Família', 'coracao'], ['Doações', 'envelope'],
-  ['Lazer', 'controle'], ['Eletrônicos', 'gabinete', 'montando'], ['Impostos', 'predio'], ['Benefícios', 'envelope'],
-  ['Empréstimo', 'saco', 'corrente'], ['Taxas', 'etiqueta'], ['Outros', 'carteira'],
+  ['Moradia', 'cat_moradia'], ['Contas da casa', 'cat_contas'], ['Alimentação', 'ramen'], ['Mercado', 'feira'], ['Transporte', 'onibus'], ['Viagem', 'mala', 'ferias'],
+  ['Compras', 'sacola'], ['Assinaturas', 'calendario'], ['Saúde', 'cat_saude', 'diva'], ['Estudos', 'livros'], ['Família', 'cat_familia'], ['Doações', 'cat_doacoes'],
+  ['Lazer', 'controle'], ['Eletrônicos', 'gabinete', 'montando'], ['Impostos', 'cat_impostos'], ['Benefícios', 'envelope'],
+  ['Empréstimo', 'saco', 'corrente'], ['Taxas', 'etiqueta'], ['Pets', 'cat_pets'], ['Outros', 'carteira'],
 ].map(([nome, desenho, festa]) => ({ nome, desenho, festa }));
 
 // nomes alternativos que aparecem em importações

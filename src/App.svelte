@@ -66,7 +66,7 @@
   </div>
 
   <Folha />
-  {#if app.festa}<img class="festa" src="/icons/mascote/{app.festa}.webp" alt="" />{/if}
+  {#if app.festa}<div class="festa"><Sapo acao="feliz" tamanho={180} /></div>{/if}
   {#if app.aviso}
     <div class="aviso pedra" role="status">
       <Sapo tamanho={34} />
@@ -107,7 +107,7 @@
   main { padding: clamp(1rem, 3vw, 2.5rem); min-width: 0; }
   .tela { max-width: 1180px; margin: 0 auto; }
 
-  .festa { position: fixed; z-index: 60; left: 50%; bottom: 18%; width: 170px; translate: -50% 0; pointer-events: none; animation: festa 1.7s var(--curva) both; }
+  .festa { position: fixed; z-index: 60; left: 50%; bottom: 18%; translate: -50% 0; pointer-events: none; animation: festa 1.7s var(--curva) both; }
   @keyframes festa { 0% { opacity: 0; transform: translateY(80px) scale(.6); } 20%, 70% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-40px) scale(1); } }
   .aviso { position: fixed; z-index: 70; left: 50%; bottom: 5.5rem; translate: -50% 0; display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; animation: sobe .4s var(--curva); }
 

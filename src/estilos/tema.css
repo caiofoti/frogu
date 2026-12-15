@@ -35,7 +35,10 @@ h1, h2, h3, p { margin: 0; }
 .valor { font-variant-numeric: tabular-nums; }
 .privado .valor { filter: blur(7px); user-select: none; }
 
-/* o ar do lugar: névoa e ruído sobre tudo, vaga-lumes ao fundo */
+/* o ar do lugar: água do pântano ao fundo (só no escuro), névoa e ruído sobre tudo, vaga-lumes */
+html::before { content: ''; position: fixed; inset: 0; z-index: -3; background: url('/icons/fundo-pantano.webp') 0 0 / 512px; opacity: var(--textura, .55); }
+:root[data-tema='claro'] { --textura: 0; }
+@media (prefers-color-scheme: light) { :root:not([data-tema='escuro']) { --textura: 0; } }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -2;
   background:

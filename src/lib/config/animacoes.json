@@ -1,1 +1,50 @@
-{}
+{
+  "sapo-cadeado": {
+    "quadros": 8,
+    "largura": 244,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-dormindo": {
+    "quadros": 8,
+    "largura": 252,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-festa": {
+    "quadros": 8,
+    "largura": 199,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-lupa": {
+    "quadros": 8,
+    "largura": 239,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-moedas": {
+    "quadros": 8,
+    "largura": 249,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-parado": {
+    "quadros": 8,
+    "largura": 226,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-pensando": {
+    "quadros": 8,
+    "largura": 206,
+    "altura": 256,
+    "fps": 8
+  },
+  "sapo-preocupado": {
+    "quadros": 8,
+    "largura": 195,
+    "altura": 256,
+    "fps": 8
+  }
+}

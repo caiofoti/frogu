@@ -14,6 +14,7 @@
   import Trilho from '../componentes/Trilho.svelte';
   import Vazio from '../componentes/Vazio.svelte';
   import Contar from '../componentes/Contar.svelte';
+  import Sapo from '../componentes/Sapo.svelte';
 
   const db = $derived(lerBanco());
   const todos = $derived(repo.movimentos(db));
@@ -43,7 +44,7 @@
 </Cabecalho>
 
 {#if !atual.itens.length}
-  <section class="pedra bloco"><Vazio cena="vazio" texto="Nenhuma compra neste mês. Cada gasto lançado aparece aqui." />
+  <section class="pedra bloco"><Vazio cena="gastos" texto="Nenhuma compra neste mês. Cada gasto lançado aparece aqui." />
     <button class="botao prim largo" onclick={() => novoGasto()}>Novo gasto</button></section>
 {:else}
   <div class="gastos">
@@ -51,6 +52,7 @@
     <div class="coluna">
     <section class="pedra ritmo entra-sobe">
       
+      <span class="lupa"><Sapo acao="lupa" tamanho={92} /></span>
       <span class="rotulo">Gasto por dia em {nomeMes(app.mes)}</span>
       <strong class="valor" class:alerta><Contar valor={atual.porDia} /></strong>
       <p>
@@ -124,7 +126,7 @@
   .ritmo .rotulo { color: #d5ebb8; }
   .ritmo strong { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-stretch: 115%; }
   .ritmo p { max-width: 38ch; }
-  .lupa { position: absolute; right: 1rem; top: .6rem; width: 120px; opacity: .95; }
+  .lupa { position: absolute; right: 1rem; top: .6rem; }
   .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .6rem; }
   .duas b { display: block; font-size: 1.3rem; }
   .categoria { display: flex; gap: .8rem; align-items: center; width: 100%; background: none; border: 0; text-align: left; padding: .4rem 0; }
