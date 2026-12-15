@@ -30,7 +30,7 @@
 
 <form class="grade-form" onsubmit={salvar}>
   <Valor bind:valor rotulo="Quanto tem agora" autofocus />
-  <Campo rotulo="Nome" bind:valor={nome} required placeholder="Poupança Caixa" />
+  <Campo rotulo="Nome" bind:valor={nome} required placeholder="Poupança, reserva..." />
   {#if erro}<p class="erro-form" role="alert">{erro}</p>{/if}
   <button class="botao prim largo">Salvar</button>
 </form>

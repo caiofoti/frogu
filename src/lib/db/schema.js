@@ -188,4 +188,23 @@ CREATE TABLE reserva(
   valor INTEGER NOT NULL CHECK(valor >= 0),
   data TEXT NOT NULL CHECK(data GLOB '????-??-??')
 ) STRICT;
+`, `
+-- v11: despesa dedutível no imposto de renda
+ALTER TABLE lancamento ADD COLUMN ir TEXT CHECK(ir IN ('saude','educacao','previdencia','pensao','outros'));
+
+DROP VIEW v_mensal;
+CREATE VIEW v_mensal AS
+SELECT m.mes, l.id, l.descricao, l.valor * COALESCE(q.qtd, l.qtd, 1) AS valor, l.valor AS unitario,
+  CASE WHEN l.qtd IS NOT NULL THEN COALESCE(q.qtd, l.qtd) END AS qtd, l.revisar, l.parc_total, l.ir,
+  c.id AS conta_id, c.nome AS conta, c.tipo AS conta_tipo, c.cor, k.nome AS categoria,
+  CASE WHEN l.recorrente THEN 'Fixo' WHEN l.parc_total IS NOT NULL THEN 'Parcelado' ELSE 'Avulso' END AS tipo,
+  l.parc_ini + ${INDICE('m.mes')} - ${INDICE('l.inicio')} AS parcela
+FROM v_mes m
+JOIN lancamento l ON m.mes >= l.inicio AND (l.fim IS NULL OR m.mes <= l.fim)
+JOIN conta c ON c.id = l.conta_id
+JOIN categoria k ON k.id = l.categoria_id
+LEFT JOIN quantidade q ON q.lancamento_id = l.id AND q.mes = m.mes
+WHERE l.recorrente
+   OR (l.parc_total IS NULL AND m.mes = l.inicio)
+   OR l.parc_ini + ${INDICE('m.mes')} - ${INDICE('l.inicio')} <= l.parc_total;
 `];

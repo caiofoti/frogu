@@ -7,6 +7,7 @@ import { gerarIcs } from './dominio/ics.js';
 import { num, brl } from './formato.js';
 import { baixar } from './baixar.js';
 import { hojeIso } from './servicos/projecao.js';
+import { empacotar, eArquivoFrogu, pedeSenha } from './transferir.js';
 
 /** Um lembrete por conta e mês que ainda tem o que pagar. */
 export function vencimentos(db) {
@@ -21,9 +22,10 @@ export function vencimentos(db) {
 }
 
 export const baixarLembretes = lista => baixar(gerarIcs(lista), 'vencimentos.ics', 'text/calendar');
-export function baixarBackup() {
+/** O arquivo .frogu leva o banco inteiro para outro aparelho; com senha, vai cifrado. */
+export async function baixarFrogu(senha = '') {
   localStorage.ultimoBackup = hojeIso();
-  baixar(exportar(), `frogu-${hojeIso()}.sqlite`, 'application/octet-stream');
+  baixar(await empacotar(exportar(), senha), `frogu-${hojeIso()}.frogu`, 'application/octet-stream');
 }
 export const baixarPlanilha = () => baixar(exportarPlanilha(), `frogu-${hojeIso()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
@@ -41,11 +43,16 @@ export async function importarArquivo(arquivo) {
   const json = bytes[0] === 123 || arquivo.name.endsWith('.json'); // "{"
   const planilha = arquivo.name.toLowerCase().endsWith('.xlsx');
   if (!confirm(json ? 'Aplicar este pacote de dados? Uma cópia do banco atual é guardada antes.'
-    : `Substituir todos os dados atuais ${planilha ? 'pelos da planilha' : 'pelo backup'}?`)) return null;
+    : `Substituir todos os dados atuais ${planilha ? 'pelos da planilha' : 'pelos do arquivo'}? Uma cópia fica guardada.`)) return null;
   try {
     if (planilha) { await importarPlanilha(bytes); return 'Planilha importada'; }
-    if (!json) { await importar(bytes); return 'Backup restaurado'; }
+    if (!json) {
+      const senha = pedeSenha(bytes) ? prompt('Senha do arquivo') : '';
+      if (senha === null) return null;
+      await importar(bytes, senha);
+      return 'Dados importados';
+    }
     const r = await importarPacote(JSON.parse(new TextDecoder().decode(bytes)));
     return `${r.novos} novos, ${r.atualizados} ajustados, ${r.removidos} removidos, ${r.movimentos} movimentações`;
-  } catch (e) { return json || planilha ? e.message : 'Arquivo não é um backup deste app.'; }
+  } catch (e) { return json || planilha || eArquivoFrogu(bytes) ? e.message : 'Arquivo não é do Frogu.'; }
 }

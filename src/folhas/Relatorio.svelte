@@ -51,7 +51,7 @@
     <button class="botao" onclick={email}>Abrir no e-mail</button>
     <button class="botao" onclick={copiar}>Copiar resumo</button>
   </div>
-  <p class="nota">O e-mail abre no programa do seu aparelho já com o texto pronto. Nada é enviado por servidores do Frogu.</p>
+  <p class="nota">Abre o seu programa de e-mail com o texto pronto.</p>
 </div>
 
 <style>

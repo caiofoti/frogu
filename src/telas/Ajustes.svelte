@@ -3,11 +3,13 @@
   import * as repo from '../lib/db/repositorio.js';
   import { apagarTudo } from '../lib/db/banco.js';
   import { TIPOS_CONTA } from '../lib/config/app.js';
-  import { vencimentos, baixarLembretes, baixarBackup, baixarPlanilha, baixarCsv, importarArquivo } from '../lib/dados.js';
+  import { vencimentos, baixarLembretes, baixarPlanilha, baixarCsv } from '../lib/dados.js';
+  import { ativo } from '../lib/cofre.js';
   import { brl } from '../lib/formato.js';
-  import { lerBanco, avisar } from '../estado.svelte.js';
-  import { tema, aplicarTema } from '../tema.svelte.js';
-  import { conta, novaConta, reserva, relatorio, saldo } from '../folhas/abrir.js';
+  import { app, lerBanco, avisar } from '../estado.svelte.js';
+  import { tema, aplicarTema, PALETAS } from '../tema.svelte.js';
+  import { iniciarTour } from '../tour.js';
+  import { conta, novaConta, reserva, relatorio, saldo, transferir, senha, impostoRenda } from '../folhas/abrir.js';
   import Cabecalho from '../componentes/Cabecalho.svelte';
   import Avatar from '../componentes/Avatar.svelte';
 
@@ -16,19 +18,13 @@
   const reservas = $derived(repo.reservas(db));
   const s = $derived(repo.saldo(db));
 
+  const cofreAtivo = $derived((app.versao, ativo()));
   let instalar = $state(null);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; });
 
   function lembretes() {
     const lista = vencimentos(db);
     if (lista.length) baixarLembretes(lista); else avisar('Nenhum vencimento em aberto');
-  }
-  async function importar(e) {
-    const arquivo = e.target.files[0];
-    e.target.value = '';
-    if (!arquivo) return;
-    const texto = await importarArquivo(arquivo);
-    if (texto) { avisar(texto); setTimeout(() => location.reload(), 900); }
   }
   async function apagar() {
     if (!confirm('Apagar todos os lançamentos, contas e compras deste aparelho? Uma cópia fica guardada, mas o app começa vazio.')) return;
@@ -69,32 +65,58 @@
         <button class="botao pequeno" class:prim={tema.modo === v} onclick={() => aplicarTema(v)}>{t}</button>
       {/each}
     </div>
+    <div class="paletas">
+      {#each PALETAS as [v, t]}
+        <button class="paleta" data-paleta={v} aria-pressed={tema.paleta === v} onclick={() => aplicarTema(tema.modo, v)}><span class="cor"></span>{t}</button>
+      {/each}
+    </div>
   </section>
 
   <section class="pedra bloco entra-sobe" style="--i:3">
-    <h2><span>Relatório e lembretes</span></h2>
-    <p class="nota">O mês em PDF, por e-mail ou copiado, e os vencimentos no seu calendário.</p>
-    <div class="chips-linha"><button class="botao prim" onclick={relatorio}>Relatório</button><button class="botao" onclick={lembretes}>Vencimentos no calendário</button></div>
+    <h2><span>Relatório e imposto de renda</span></h2>
+    <div class="chips-linha"><button class="botao prim" onclick={relatorio}>Relatório do mês</button><button class="botao" onclick={impostoRenda}>Imposto de renda</button><button class="botao" onclick={lembretes}>Vencimentos no calendário</button></div>
   </section>
 
   <section class="pedra bloco entra-sobe" style="--i:4">
     <h2><span>Seus dados</span></h2>
-    <p class="nota">Ficam só neste aparelho. Faça backup de vez em quando.</p>
     <div class="chips-linha">
-      <button class="botao" onclick={baixarBackup}>Backup .sqlite</button>
+      <button class="botao prim" onclick={transferir}>Levar para outro aparelho</button>
       <button class="botao" onclick={baixarPlanilha}>Planilha .xlsx</button>
       <button class="botao" onclick={baixarCsv}>Lançamentos .csv</button>
-      <label class="botao">Importar<input type="file" accept=".sqlite,.xlsx,.json" onchange={importar} hidden /></label>
     </div>
     <button class="ligacao alerta" onclick={apagar}>Apagar tudo e começar de novo</button>
   </section>
 
+  <section class="pedra bloco entra-sobe" style="--i:5">
+    <h2><span>Proteção</span></h2>
+    <p class="nota">{cofreAtivo ? 'Os dados guardados neste aparelho estão cifrados com a sua senha.' : 'Sem senha, quem abrir este navegador vê os dados.'}</p>
+    <div class="chips-linha">
+      <button class="botao" class:prim={!cofreAtivo} onclick={senha}>{cofreAtivo ? 'Remover senha' : 'Proteger com senha'}</button>
+      {#if cofreAtivo}<button class="botao" onclick={() => location.reload()}>Trancar agora</button>{/if}
+    </div>
+  </section>
+
+  <section class="pedra bloco entra-sobe" style="--i:6">
+    <h2><span>Ajuda</span></h2>
+    <button class="botao" onclick={iniciarTour}>Rever a visita guiada</button>
+  </section>
+
   {#if instalar}
-    <section class="pedra bloco entra-sobe" style="--i:5">
+    <section class="pedra bloco entra-sobe" style="--i:7">
       <h2><span>Instalar</span></h2>
-      <p class="nota">Use o Frogu como aplicativo, com ícone próprio e funcionando sem internet.</p>
       <button class="botao prim" onclick={() => { instalar.prompt(); instalar = null; }}>Instalar o Frogu</button>
     </section>
   {/if}
 </div>
 
+<style>
+  .paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .5rem; }
+  .paleta { display: flex; align-items: center; gap: .5rem; padding: .45rem .6rem; border-radius: 12px; border: 1.5px solid var(--borda); background: var(--fundo); font-weight: 700; font-size: .85rem; }
+  .paleta[aria-pressed='true'] { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
+  .paleta .cor { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #0004; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); }
+  [data-paleta='pantano'] .cor { --c1: #0a110f; --c2: #b4e04a; }
+  [data-paleta='oceano'] .cor { --c1: #08121a; --c2: #5cd0e8; }
+  [data-paleta='entardecer'] .cor { --c1: #140d17; --c2: #ff8fb4; }
+  [data-paleta='papel'] .cor { --c1: #f1ece1; --c2: #3a5a40; }
+  [data-paleta='grafite'] .cor { --c1: #17181b; --c2: #9db4e0; }
+</style>

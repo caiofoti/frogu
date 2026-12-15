@@ -11,4 +11,8 @@ export const DIAS_ENTRE_BACKUPS = 30;
 export const MINIMO_PARA_BACKUP = 5;          // lançamentos antes de começar a cobrar backup
 export const DIAS_SALDO_VALIDO = 3;          // depois disso o app pede para conferir o saldo
 export const CORES_SERIE = 4;                // cores validadas em css/tokens.css; além disso usa cinza
+// Despesas que podem abater o imposto de renda. O teto de educação é do ano-base 2025: confira o do ano.
+export const IR_TIPOS = { saude: 'Saúde', educacao: 'Educação', previdencia: 'Previdência (PGBL)', pensao: 'Pensão alimentícia', outros: 'Outros' };
+export const IR_LIMITE_EDUCACAO = 356150;
+export const MINUTOS_PARA_TRANCAR = 2;
 export const TIPOS_CONTA = { cartao: 'Cartão', outro: 'Outra', folha: 'Folha de pagamento' };

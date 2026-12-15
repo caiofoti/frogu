@@ -12,7 +12,7 @@ const TABELAS = [
   { aba: 'Categorias', tabela: 'categoria', colunas: [id, col('nome')] },
   { aba: 'Faturas', tabela: 'fatura', colunas: [conta, mes, col('valor_informado', 'reais'), col('limite_disponivel', 'reais')] },
   { aba: 'Lançamentos', tabela: 'lancamento', colunas: [id, conta, categoria, col('descricao'), col('valor', 'reais'), col('inicio', 'mes'), col('fim', 'mes'),
-    col('parc_ini', 'int'), col('parc_total', 'int'), col('recorrente', 'int'), col('qtd', 'int'), col('revisar'), col('criado_em')] },
+    col('parc_ini', 'int'), col('parc_total', 'int'), col('recorrente', 'int'), col('qtd', 'int'), col('revisar'), col('ir'), col('criado_em')] },
   { aba: 'Entradas', tabela: 'receita', colunas: [id, col('descricao'), col('valor', 'reais'), col('inicio', 'mes'), col('recorrente', 'int'), col('dia', 'int')] },
   { aba: 'Movimentações', tabela: 'movimento', colunas: [id, col('data', 'data'), col('origem'), col('descricao'), categoria, col('tipo'), col('valor', 'reais'), col('lancamento_id', 'int')] },
   { aba: 'Contas pagas', tabela: 'pagamento', colunas: [conta, mes, col('valor', 'reais')] },

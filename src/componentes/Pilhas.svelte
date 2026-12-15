@@ -29,7 +29,7 @@
   .pilha i.estoura { background: var(--perigo); }
   .mes-col:hover .pilha i { filter: brightness(1.25); }
   .marca { position: absolute; left: -2px; right: -2px; border-top: 2.5px solid var(--lanterna); z-index: 1; }
-  small { color: var(--tinta2); font-weight: 700; text-transform: uppercase; font-size: .65rem; }
+  small { color: var(--tinta2); font-weight: 700; font-size: .72rem; }
   figcaption { display: flex; gap: 1rem; font-size: .75rem; color: var(--tinta2); margin-top: .6rem; }
   figcaption span { display: flex; align-items: center; gap: .35rem; }
   .q { width: 10px; height: 10px; border-radius: 3px; background: var(--acento); }

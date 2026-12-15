@@ -21,7 +21,6 @@
 
 <form class="grade-form" onsubmit={salvar}>
   <Valor bind:valor rotulo="Quanto tem agora na conta" autofocus />
-  <p class="nota">Daí em diante ele acompanha o que você marcar como pago ou recebido.</p>
   {#if erro}<p class="erro-form" role="alert">{erro}</p>{/if}
   <button class="botao prim largo">Salvar</button>
 </form>

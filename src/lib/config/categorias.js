@@ -1,7 +1,7 @@
 // Categorias sugeridas, o desenho de cada uma (icons/objetos) e a comemoração ao pagar.
 export const CATEGORIAS = [
-  ['Alimentação', 'ramen'], ['Mercado', 'feira'], ['Transporte', 'onibus'], ['Viagem', 'mala', 'ferias'],
-  ['Compras', 'sacola'], ['Assinaturas', 'calendario'], ['Saúde', 'coracao', 'diva'], ['Estudos', 'livros'],
+  ['Moradia', 'predio'], ['Contas da casa', 'sino'], ['Alimentação', 'ramen'], ['Mercado', 'feira'], ['Transporte', 'onibus'], ['Viagem', 'mala', 'ferias'],
+  ['Compras', 'sacola'], ['Assinaturas', 'calendario'], ['Saúde', 'coracao', 'diva'], ['Estudos', 'livros'], ['Família', 'coracao'], ['Doações', 'envelope'],
   ['Lazer', 'controle'], ['Eletrônicos', 'gabinete', 'montando'], ['Impostos', 'predio'], ['Benefícios', 'envelope'],
   ['Empréstimo', 'saco', 'corrente'], ['Taxas', 'etiqueta'], ['Outros', 'carteira'],
 ].map(([nome, desenho, festa]) => ({ nome, desenho, festa }));

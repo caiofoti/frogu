@@ -6,6 +6,7 @@
   import { nomeMes, somarMeses } from '../lib/dominio/meses.js';
   import { hojeIso } from '../lib/servicos/projecao.js';
   import { brl, num, centavos } from '../lib/formato.js';
+  import { IR_TIPOS } from '../lib/config/app.js';
   import { app, gravar, avisar } from '../estado.svelte.js';
   import { fecharFolha } from '../folha.svelte.js';
   import { novoGasto } from './abrir.js';
@@ -24,6 +25,7 @@
   let contaId = $state(e?.conta_id ?? contas[0]?.id);
   let categoria = $state(e?.categoria ?? '');
   let qtd = $state(e?.qtd ?? '');
+  let ir = $state(e?.ir ?? '');
   let valorDe = $state('total');
   let total = $state(e?.parc_total ?? 2);
   let parcIni = $state(e?.parc_ini ?? 1);
@@ -55,7 +57,7 @@
       const linha = {
         conta_id: contaId, categoria_id: repo.idCategoria(d, categoria.trim()), descricao: descricao.trim(), valor: mensal, inicio,
         parc_ini: parcelado ? ini : null, parc_total: parcelado ? n : null, recorrente: tipo === 'fixo' ? 1 : 0,
-        qtd: tipo === 'fixo' && Number(qtd) > 0 ? Math.trunc(Number(qtd)) : null,
+        qtd: tipo === 'fixo' && Number(qtd) > 0 ? Math.trunc(Number(qtd)) : null, ir: ir || null,
       };
       if (daqui) {
         repo.atualizar(d, 'lancamento', id, { fim: somarMeses(app.mes, -1), revisar: null });
@@ -100,13 +102,13 @@
       {#each todasCategorias ? categorias : categorias.slice(0, 8) as c}<button type="button" class="botao pequeno" class:prim={categoria === c} onclick={() => (categoria = c)}>{c}</button>{/each}
       {#if categorias.length > 8}<button type="button" class="ligacao" onclick={() => (todasCategorias = !todasCategorias)}>{todasCategorias ? 'menos' : 'mais'}</button>{/if}
     </div>
-    <Campo rotulo="" bind:valor={categoria} placeholder="Toque acima ou escreva outra" required />
+    <Campo rotulo="" bind:valor={categoria} placeholder="Ou escreva outra" required />
   </div>
 
   <Escolha forma="segmentos" bind:valor={tipo} opcoes={[['avulso', 'Uma vez'], ['parcelado', 'Parcelado'], ['fixo', 'Todo mês']]} />
 
   {#if tipo === 'fixo'}
-    <Campo rotulo="Paga por vez? Quantas no mês (sessões, aulas)" bind:valor={qtd} type="number" min="1" placeholder="vazio = valor único por mês" />
+    <Campo rotulo="Vezes por mês" bind:valor={qtd} type="number" min="1" placeholder="Opcional: sessões, aulas" />
     {#if centavosValor && Number(qtd) > 0}<p class="nota">{qtd} × {brl(centavosValor)} = {brl(centavosValor * qtd)} por mês</p>{/if}
   {:else if tipo === 'parcelado'}
     {#if !id}<Escolha forma="segmentos" bind:valor={valorDe} opcoes={[['total', 'Digitei o total'], ['parcela', 'Digitei a parcela']]} />{/if}
@@ -123,6 +125,10 @@
   <details open={!!id}>
     <summary>Paga em <b>{inicio ? nomeMes(inicio) : '—'}</b></summary>
     <Escolha bind:valor={inicio} opcoes={meses.map(m => [m, nomeMes(m)])} />
+  </details>
+  <details open={!!ir}>
+    <summary>Imposto de renda{ir ? `: ${IR_TIPOS[ir]}` : ''}</summary>
+    <Escolha bind:valor={ir} opcoes={[['', 'Não se aplica'], ...Object.entries(IR_TIPOS)]} />
   </details>
   {#if emAndamento && e.recorrente}<label class="check-linha"><input type="checkbox" bind:checked={daqui} /> Mudar só de {nomeMes(app.mes)} em diante</label>{/if}
 

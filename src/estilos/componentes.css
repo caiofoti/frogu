@@ -2,7 +2,7 @@
 .coluna { display: grid; gap: 1.2rem; align-content: start; min-width: 0; }
 .bloco { padding: 1.1rem 1.2rem; display: grid; gap: .8rem; }
 .bloco > h2, .cabeca { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-size: .8rem; }
-.bloco > h2 { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta2); }
+.bloco > h2 { font-weight: 800; font-size: 1rem; letter-spacing: -.005em; color: var(--tinta); }
 .lista { display: grid; }
 .linha { display: flex; align-items: center; gap: .8rem; padding: .65rem 0; width: 100%; text-align: left; background: none; border: 0; }
 .lista > .linha + .linha, .lista > * + .linha { border-top: 1px dashed var(--borda); }
@@ -35,7 +35,7 @@ button.linha:hover .nome { color: var(--acento); }
 
 /* tabelas: no desktop são tabelas; no celular cada linha vira um cartão */
 .tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.tabela th { text-align: left; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta2); padding: .5rem .6rem; position: sticky; top: 0; background: var(--pedra); }
+.tabela th { text-align: left; font-size: .78rem; font-weight: 700; color: var(--tinta2); padding: .5rem .6rem; position: sticky; top: 0; background: var(--pedra); }
 .tabela td { padding: .6rem; border-top: 1px dashed var(--borda); }
 .tabela .n { text-align: right; }
 .tabela tbody tr:hover { background: color-mix(in srgb, var(--acento) 7%, transparent); }

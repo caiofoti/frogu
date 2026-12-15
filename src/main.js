@@ -1,5 +1,6 @@
 import '@fontsource-variable/montserrat';
 import './estilos/tema.css';
+import './estilos/paletas.css';
 import './estilos/componentes.css';
 import './estilos/relatorio.css';
 import { mount } from 'svelte';

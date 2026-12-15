@@ -1,0 +1,49 @@
+/* Biblioteca de temas. Cada paleta troca só as cores; o pântano é o padrão (tema.css). */
+:root[data-paleta='oceano'] {
+  --fundo: light-dark(#d4e4ea, #08121a);
+  --pedra: light-dark(#e6f1f4, #0f1f2b);
+  --pedra-2: light-dark(#d8e8ed, #162a39);
+  --borda: light-dark(#a9c4cf, #274256);
+  --tinta: light-dark(#10252e, #e2eef4);
+  --tinta2: light-dark(#476172, #8aa6b8);
+  --acento: light-dark(#0d6e8a, #5cd0e8);
+  --sobre-acento: light-dark(#effbff, #06222c);
+  --lanterna: light-dark(#c2570a, #ffb15c);
+  --folha: #2f8aa0; --folha-escura: #175468;
+}
+:root[data-paleta='entardecer'] {
+  --fundo: light-dark(#eadbe0, #140d17);
+  --pedra: light-dark(#f4e8ec, #211522);
+  --pedra-2: light-dark(#ecdce2, #2d1c30);
+  --borda: light-dark(#cfb2bf, #4a3050);
+  --tinta: light-dark(#2b1822, #f2e6ee);
+  --tinta2: light-dark(#6e5260, #ad93a8);
+  --acento: light-dark(#a8305f, #ff8fb4);
+  --sobre-acento: light-dark(#fff0f5, #2a0c18);
+  --lanterna: light-dark(#b8620a, #ffc15c);
+  --folha: #9a4a78; --folha-escura: #5e2a4c;
+}
+:root[data-paleta='papel'] {
+  --fundo: light-dark(#f1ece1, #1b1915);
+  --pedra: light-dark(#fbf8f1, #25221c);
+  --pedra-2: light-dark(#f3eee2, #2e2a22);
+  --borda: light-dark(#d6cdb8, #453f33);
+  --tinta: light-dark(#26231c, #eee8da);
+  --tinta2: light-dark(#6a6354, #a39b88);
+  --acento: light-dark(#3a5a40, #a3c9a0);
+  --sobre-acento: light-dark(#f7fbf2, #15200f);
+  --lanterna: light-dark(#a8590a, #f0a24a);
+  --folha: #6b8f5e; --folha-escura: #43603a;
+}
+:root[data-paleta='grafite'] {
+  --fundo: light-dark(#e4e6e9, #0d0e10);
+  --pedra: light-dark(#f0f1f3, #17181b);
+  --pedra-2: light-dark(#e6e8eb, #212328);
+  --borda: light-dark(#c3c7cd, #34373e);
+  --tinta: light-dark(#17181b, #eceef1);
+  --tinta2: light-dark(#585d66, #959ba6);
+  --acento: light-dark(#3b4a63, #9db4e0);
+  --sobre-acento: light-dark(#f3f6fc, #0c1424);
+  --lanterna: light-dark(#a8590a, #f5a742);
+  --folha: #56627a; --folha-escura: #2f384a;
+}

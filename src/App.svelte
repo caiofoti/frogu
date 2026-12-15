@@ -11,6 +11,7 @@
   import Futuro from './telas/Futuro.svelte';
   import Ajustes from './telas/Ajustes.svelte';
   import Folha from './componentes/Folha.svelte';
+  import Bloqueio from './componentes/Bloqueio.svelte';
   import { novoGasto } from './folhas/abrir.js';
 
   const TELAS = [
@@ -37,7 +38,9 @@
 <svelte:window onkeydown={tecla} />
 <VagaLumes />
 
-{#if app.erro}
+{#if app.bloqueado}
+  <Bloqueio />
+{:else if app.erro}
   <p class="erro">Erro ao abrir o banco: {app.erro}</p>
 {:else if !app.pronto}
   <Carregando />
@@ -46,8 +49,8 @@
     <nav aria-label="Telas">
       <div class="marca"><img src="/icons/frogu-192.png" alt="" /><b>Frogu</b></div>
       {#each TELAS as t, n}
-        {#if n === 2}<button class="novo" onclick={() => novoGasto()} title="Novo gasto (N)" aria-label="Novo gasto"><Icone nome="mais" tamanho={26} /></button>{/if}
-        <button class="aba" aria-current={app.tela === t.id} onclick={() => (app.tela = t.id)} title={t.rotulo}>
+        {#if n === 2}<button class="novo" data-tour="novo" onclick={() => novoGasto()} title="Novo gasto (N)" aria-label="Novo gasto"><Icone nome="mais" tamanho={26} /></button>{/if}
+        <button class="aba" data-tour={t.id} aria-current={app.tela === t.id} onclick={() => (app.tela = t.id)} title={t.rotulo}>
           <Icone nome={t.icone} /><span>{t.rotulo}</span>
         </button>
       {/each}
@@ -89,7 +92,7 @@
   .marca img { width: 44px; height: 44px; border-radius: 14px; }
   .aba {
     width: 100%; display: grid; justify-items: center; gap: .15rem; padding: .65rem .2rem; border: 0; background: none; border-radius: 16px;
-    color: var(--tinta2); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--tinta2); font-size: .68rem; font-weight: 700; letter-spacing: 0;
     transition: color .2s, background .2s, transform .2s var(--curva);
   }
   .aba:hover { color: var(--tinta); transform: translateX(3px); }

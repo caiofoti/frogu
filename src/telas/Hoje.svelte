@@ -8,8 +8,8 @@
   import { carregarExemplo } from '../lib/db/exemplo.js';
   import { brl, num } from '../lib/formato.js';
   import { lerBanco, gravar } from '../estado.svelte.js';
-  import { saldo, entrada as novaEntrada, novaConta, editarGasto, conta as abrirConta, fatura } from '../folhas/abrir.js';
-  import { baixarBackup } from '../lib/dados.js';
+  import { saldo, entrada as novaEntrada, novaConta, editarGasto, conta as abrirConta, transferir } from '../folhas/abrir.js';
+  import { iniciarTour } from '../tour.js';
   import Vazio from '../componentes/Vazio.svelte';
   import { pagarCartao, pagarItem, receber, ajustarQuantidade } from '../acoes.js';
   import Sapo from '../componentes/Sapo.svelte';
@@ -49,7 +49,7 @@
     }
     const ultimo = localStorage.ultimoBackup;
     if (repo.lancamentos(db).length >= MINIMO_PARA_BACKUP && (!ultimo || diasEntre(ultimo, p.hoje) > DIAS_ENTRE_BACKUPS))
-      lista.push({ texto: 'Faça um backup', detalhe: 'os dados só existem neste aparelho', acao: baixarBackup });
+      lista.push({ texto: 'Faça um backup', detalhe: 'seus dados só existem neste aparelho', acao: transferir });
     for (const l of repo.pendencias(db)) lista.push({ texto: l.descricao, detalhe: l.revisar, acao: () => editarGasto(l.id) });
     return lista;
   });
@@ -59,8 +59,15 @@
   <section class="pedra boas entra-sobe">
     <Sapo acao="feliz" tamanho={140} />
     <h2>Bem-vindo ao Frogu</h2>
-    <p>Seus dados ficam só neste aparelho. Comece dizendo quanto tem na conta e o que entra todo mês.</p>
-    <div class="chips-linha"><button class="botao prim" onclick={saldo}>Informar saldo</button><button class="botao" onclick={() => novaEntrada()}>Adicionar salário</button><button class="botao" onclick={novaConta}>Adicionar cartão</button><button class="ligacao" onclick={() => gravar(d => carregarExemplo(d))}>Ver com dados de exemplo</button></div>
+    <p>Seu controle financeiro, com dados só neste aparelho.</p>
+    <ol class="passos">
+      <li><b>Saldo</b><span>quanto você tem agora</span></li>
+      <li><b>Entradas</b><span>salário e outros ganhos</span></li>
+      <li><b>Contas</b><span>cartões, parcelas e gastos fixos</span></li>
+      <li><b>Resultado</b><span>quanto pode gastar por dia</span></li>
+    </ol>
+    <div class="chips-linha centro"><button class="botao prim" onclick={saldo}>Começar pelo saldo</button><button class="botao" onclick={() => novaEntrada()}>Adicionar entrada</button><button class="botao" onclick={novaConta}>Adicionar cartão</button></div>
+    <div class="chips-linha centro"><button class="ligacao" onclick={iniciarTour}>Fazer a visita guiada</button><button class="ligacao" onclick={transferir}>Trazer dados de outro aparelho</button><button class="ligacao" onclick={() => gravar(d => carregarExemplo(d))}>Ver com exemplo</button></div>
   </section>
 {:else}
 <div class="hoje">
@@ -229,6 +236,11 @@
   .clicavel:hover { border-color: var(--acento); transform: translateY(-2px); }
   .boas { display: grid; justify-items: center; text-align: center; gap: .8rem; padding: 3rem 1.5rem; max-width: 640px; margin: 2rem auto; }
   .boas p { color: var(--tinta2); max-width: 46ch; }
+  .passos { list-style: none; padding: 0; margin: .4rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; width: 100%; counter-reset: p; }
+  .passos li { counter-increment: p; display: grid; gap: .15rem; padding: .7rem; background: var(--fundo); border-radius: 14px; text-align: left; font-size: .85rem; }
+  .passos li::before { content: counter(p); color: var(--acento); font-weight: 800; }
+  .passos span { color: var(--tinta2); }
+  .centro { justify-content: center; }
   .plastico .trilho { background: var(--borda); margin: 0; }
   .quem { display: flex; align-items: center; gap: .7rem; }
 

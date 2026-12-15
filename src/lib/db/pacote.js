@@ -7,12 +7,12 @@ export const jaAplicado = (db, id) => !!db.um('SELECT 1 AS x FROM config WHERE c
 // nomes de coluna vão para o SQL: só entram os conhecidos, o resto do arquivo é ignorado
 const COLUNAS = {
   conta: ['nome', 'tipo', 'cor', 'dia_fecha', 'dia_vence', 'limite_total'],
-  lancamento: ['descricao', 'valor', 'inicio', 'fim', 'parc_ini', 'parc_total', 'recorrente', 'qtd', 'revisar'],
+  lancamento: ['descricao', 'valor', 'inicio', 'fim', 'parc_ini', 'parc_total', 'recorrente', 'qtd', 'revisar', 'ir'],
   movimento: ['data', 'origem', 'descricao', 'tipo', 'valor', 'lancamento_id'],
   fatura: ['mes', 'valor_informado', 'limite_disponivel'],
 };
 const so = (obj, tabela) => Object.fromEntries(Object.entries(obj).filter(([k]) => COLUNAS[tabela].includes(k)));
-const EDITAVEIS = ['inicio', 'parc_ini', 'parc_total', 'valor', 'recorrente', 'revisar', 'descricao', 'qtd'];
+const EDITAVEIS = ['ir', 'inicio', 'parc_ini', 'parc_total', 'valor', 'recorrente', 'revisar', 'descricao', 'qtd'];
 
 export function aplicarPacote(db, p) {
   if (p?.formato !== FORMATO || p.versao !== 1 || !p.id) throw new Error('Arquivo não é um pacote de dados deste app.');

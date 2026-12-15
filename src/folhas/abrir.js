@@ -13,6 +13,9 @@ import Categorizar from './Categorizar.svelte';
 import Pivo from './Pivo.svelte';
 import Reserva from './Reserva.svelte';
 import Saldo from './Saldo.svelte';
+import Transferir from './Transferir.svelte';
+import Senha from './Senha.svelte';
+import ImpostoRenda from './ImpostoRenda.svelte';
 
 export const novoGasto = (p = {}) => abrirFolha(p.id ? 'Editar gasto' : 'Novo gasto', Lancamento, p);
 export const editarGasto = id => novoGasto({ id });
@@ -27,4 +30,7 @@ export const teto = categoria => abrirFolha(categoria, Teto, { categoria });
 export const categorizar = id => abrirFolha('Categoria da compra', Categorizar, { id });
 export const pivo = () => abrirFolha('Gastos mês a mês', Pivo);
 export const reserva = (id = null) => abrirFolha(id ? 'Editar reserva' : 'Nova reserva', Reserva, { id });
+export const transferir = () => abrirFolha('Levar para outro aparelho', Transferir);
+export const senha = () => abrirFolha('Senha', Senha);
+export const impostoRenda = () => abrirFolha('Imposto de renda', ImpostoRenda);
 export const saldo = () => abrirFolha('Saldo em conta', Saldo);

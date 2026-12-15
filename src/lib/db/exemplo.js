@@ -19,12 +19,14 @@ export function carregarExemplo(db, hoje = new Date().toLocaleDateString('sv')) 
   lancar(pix, 'Aluguel', 'Outros', 130000, { recorrente: 1 });
   lancar(pix, 'Internet', 'Assinaturas', 9990, { recorrente: 1 });
   lancar(pix, 'Aulas de inglês', 'Estudos', 6000, { recorrente: 1, qtd: 4 });
+  lancar(pix, 'Plano de saúde', 'Saúde', 38000, { recorrente: 1, ir: 'saude' });
+  lancar(pix, 'Mensalidade do curso', 'Estudos', 45000, { recorrente: 1, ir: 'educacao' });
   lancar(banco, 'Streaming', 'Assinaturas', 3990, { recorrente: 1 });
   lancar(banco, 'Notebook', 'Eletrônicos', 32000, { parc_ini: 1, parc_total: 10 });
   lancar(banco, 'Passagens', 'Viagem', 21500, { parc_ini: 2, parc_total: 5 });
   lancar(loja, 'Roupas', 'Compras', 8990, { parc_ini: 1, parc_total: 3 });
   lancar(banco, 'Supermercado', 'Mercado', 38650, { inicio: mes });
-  lancar(banco, 'Farmácia', 'Saúde', 8740, { inicio: mes });
+  lancar(banco, 'Consulta', 'Saúde', 25000, { inicio: mes, ir: 'saude' });
 
   repo.inserir(db, 'receita', { descricao: 'Salário', valor: 520000, inicio: antes, recorrente: 1, dia: 5 });
   repo.inserir(db, 'receita', { descricao: 'Trabalho extra', valor: 80000, inicio: mes, recorrente: 0, dia: 22 });

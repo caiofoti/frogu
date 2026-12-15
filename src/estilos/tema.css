@@ -55,7 +55,7 @@ body::after {
   box-shadow: 0 1px 0 #fff1 inset, 0 14px 30px -18px #000c;
 }
 .pedra::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ruido); opacity: .09; pointer-events: none; mix-blend-mode: overlay; }
-.rotulo { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta2); }
+.rotulo { font-size: .8rem; font-weight: 700; color: var(--tinta2); }
 .titulo-tela { font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -.02em; font-stretch: 112%; }
 
 .botao {

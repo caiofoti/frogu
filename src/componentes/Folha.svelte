@@ -27,7 +27,7 @@
   dialog {
     margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(480px, 100vw); padding: 0; border: 0; border-left: 1.5px solid var(--borda);
     background: linear-gradient(170deg, var(--pedra), var(--pedra-2)); color: var(--tinta); box-shadow: -30px 0 60px -20px #000c;
-    display: none; flex-direction: column;
+    display: none; flex-direction: column; overflow: hidden;
   }
   dialog[open] { display: flex; animation: entra .35s var(--curva); }
   dialog::backdrop { background: #040a08b3; backdrop-filter: blur(3px); animation: aparece .3s; }

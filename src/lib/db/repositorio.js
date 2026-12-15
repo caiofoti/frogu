@@ -23,7 +23,9 @@ export const salvarConfig = (db, chave, valor) =>
 export const meses = db => db.query('SELECT mes FROM v_mes').map(r => r.mes);
 export const contas = db => db.query('SELECT * FROM conta ORDER BY id');
 export const contaEmUso = (db, id) => !!db.um('SELECT 1 AS x FROM lancamento WHERE conta_id=? LIMIT 1', [id]);
-export const categorias = db => db.query('SELECT nome FROM categoria ORDER BY nome').map(r => r.nome);
+/** As mais usadas primeiro; sem uso, na ordem em que foram criadas. */
+export const categorias = db => db.query(
+  'SELECT k.nome FROM categoria k ORDER BY (SELECT COUNT(*) FROM lancamento l WHERE l.categoria_id=k.id) DESC, k.id').map(r => r.nome);
 
 export const mensal = (db, mes) => db.query('SELECT * FROM v_mensal WHERE mes=? ORDER BY conta_id, valor DESC', [mes]);
 export const mensalTodos = db => db.query('SELECT * FROM v_mensal ORDER BY mes');
