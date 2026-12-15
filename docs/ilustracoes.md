@@ -6,8 +6,8 @@ Cada pedido abaixo é **completo**: copie o bloco inteiro, cole no Gemini e salv
 
 | Nível | Itens | Quantos |
 |---|---|---|
-| **1. Essenciais** | 6 animações do sapo + 6 ícones de modelo | 12 |
-| **2. Importantes** | 4 animações + 6 cenas de tela vazia | 10 |
+| **1. Essenciais** | 7 animações do sapo + 6 ícones de modelo | 13 |
+| **2. Importantes** | 3 animações + 6 cenas de tela vazia | 9 |
 | **3. Extras** | 8 objetos de categoria + 3 itens de cenário | 11 |
 
 Se o Gemini não aguentar tudo de uma vez, faça só o nível 1: já muda a cara do app.
@@ -19,7 +19,7 @@ Se o Gemini não aguentar tudo de uma vez, faça só o nível 1: já muda a cara
 - Se o fundo vier branco ou degradê, responda: "Refaça com o fundo em magenta chapado #FF00FF, sem nenhum outro tom no fundo."
 - O nome do arquivo de animação diz a grade (`sapo-feliz__4x2.png` = 4 colunas, 2 linhas). Acrescente `__12fps` para mais rápido (padrão 8 quadros por segundo).
 
-## Nível 1: essenciais (12)
+## Nível 1: essenciais (13)
 
 ### 1. `sapo-parado__4x2.png`
 Uso: Hoje e carregamento.
@@ -112,7 +112,7 @@ Uso: ícone do modelo de partida.
 Ícone ilustrado, quadrado, mostrando uma folha em branco com um lápis. Mesmo estilo flat com contorno fino e sombra suave, paleta verde-folha (#6fbf3f) e âmbar (#ffb454). Fundo magenta chapado #FF00FF, sem sombra no chão, sem degradê, sem moldura. Sem texto. Margem de 8% ao redor.
 ```
 
-## Nível 2: importantes (10)
+## Nível 2: importantes (9)
 
 ### 14. `sapo-pensando__4x2.png`
 Uso: Posso comprar? e Futuro.
