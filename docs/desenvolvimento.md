@@ -3,10 +3,14 @@
 [Svelte 5](https://svelte.dev) + [Vite](https://vite.dev), [sql.js](https://sql.js.org) (SQLite no navegador). Sem backend.
 
 ```sh
-npm run dev        # desenvolvimento com recarga
+npm run dev          # navegador, com recarga
+npm start            # compila e abre o app desktop (Electron)
+npm run instalador   # gera release/Frogu-Instalador-<versão>.exe
 npm test
-npm run build      # gera dist/
+npm run build        # gera dist/
 ```
+
+O app desktop é o Electron servindo `dist/` pelo protocolo `frogu://app` (`electron/main.js`): janela isolada (sandbox, sem Node na página), sem servidor de rede, links externos bloqueados e permissões negadas. Instalado, os dados pessoais (`dados/`, `dados-privados/`) ficam em `%APPDATA%\Frogu`.
 
 ## Estrutura
 
@@ -25,7 +29,8 @@ src/
   componentes/    sapo animado, gráficos, campos, avatar
   estilos/        tema base, paletas, peças comuns, impressão do relatório
 public/           ícones, ilustrações do mascote, manifesto e service worker
-ferramentas/      plugins do Vite, launcher do desktop
+electron/         janela do app desktop
+ferramentas/      plugins do Vite, leitura dos dados locais
 testes/           regras de negócio (node:test)
 ```
 

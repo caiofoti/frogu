@@ -11,5 +11,5 @@ import { aplicarTema } from './tema.svelte.js';
 aplicarTema();
 mount(App, { target: document.getElementById('app') });
 iniciar();
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js');
+if ('serviceWorker' in navigator && import.meta.env.PROD && !navigator.userAgent.includes('Electron')) navigator.serviceWorker.register('/sw.js');
 navigator.storage?.persist?.();

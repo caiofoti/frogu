@@ -1,6 +1,6 @@
 {
   "name": "frogu",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Finanças pessoais no seu computador: quanto dá para gastar hoje e o que vem pela frente.",
   "private": true,
   "type": "module",
@@ -10,10 +10,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "vite build && node ferramentas/abrir.js",
+    "start": "vite build && electron .",
     "servir": "vite build && vite preview",
     "test": "node --test testes/*.cjs",
-    "build:publico": "node ferramentas/publico.js"
+    "build:publico": "node ferramentas/publico.js",
+    "instalador": "vite build && electron-builder --win nsis"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
@@ -21,10 +22,46 @@
     "@capacitor/core": "^9.2.0",
     "@fontsource-variable/montserrat": "^5.3.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "svelte": "^5.61.1",
     "vite": "^8.4.4"
   },
   "dependencies": {
     "driver.js": "^1.14.0"
+  },
+  "overrides": {
+    "tar": "^8.1.9"
+  },
+  "main": "electron/main.js",
+  "author": "caiofoti",
+  "license": "MIT",
+  "build": {
+    "appId": "io.github.caiofoti.frogu",
+    "productName": "Frogu",
+    "copyright": "MIT",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "ferramentas/dados-locais.js",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Frogu",
+      "artifactName": "Frogu-Instalador-${version}.exe"
+    }
   }
 }

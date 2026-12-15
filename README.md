@@ -17,7 +17,9 @@ npm install
 npm start
 ```
 
-O `npm start` compila o app (alguns segundos) e abre numa janela própria (Windows com Edge). Em outro sistema, rode `npm run servir` e abra http://localhost:4780. No navegador, **Instalar o Frogu** cria um aplicativo que funciona sem internet.
+O `npm start` compila e abre o Frogu numa janela própria, sem terminal aberto. Para ter um aplicativo instalado no Windows, com atalho e desinstalador, rode `npm run instalador` e abra o arquivo gerado em `release/`.
+
+Em outro sistema, `npm run servir` e abra http://localhost:4780 no navegador; ele também pode ser instalado como PWA.
 
 ## Começar
 

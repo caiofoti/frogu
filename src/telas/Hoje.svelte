@@ -16,6 +16,7 @@
   import Avatar from '../componentes/Avatar.svelte';
   import Icone from '../componentes/Icone.svelte';
   import Contar from '../componentes/Contar.svelte';
+  import VitoriaRegia from '../componentes/VitoriaRegia.svelte';
 
   const p = $derived(proximos(lerBanco()));
   const reservas = $derived(repo.reservas(lerBanco()));
@@ -72,7 +73,7 @@
 {:else}
 <div class="hoje">
   <section class="hero entra-sobe" style="--i:0">
-    <div class="vitoria">
+    <VitoriaRegia>
       <span class="rotulo">Livre para gastar por dia</span>
       {#if folga}
         <strong class="valor"><Contar valor={porDia} /></strong>
@@ -91,7 +92,7 @@
         <p>Informe quanto tem na conta para saber quanto pode gastar.</p>
         <button class="botao" onclick={saldo}>Informar saldo</button>
       {/if}
-    </div>
+    </VitoriaRegia>
     <div class="sapo-lugar"><Sapo acao={folga && !porDia ? 'parado' : 'feliz'} tamanho={150} /></div>
   </section>
 
@@ -184,17 +185,11 @@
   .hoje { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.4rem 2rem; align-items: start; }
   .hero { grid-column: 1 / -1; display: flex; align-items: flex-end; }
   /* o número principal mora numa vitória-régia */
-  .vitoria {
-    position: relative; padding: 2.6rem 4.8rem 2.4rem; border-radius: 48% 52% 46% 54% / 62% 58% 42% 38%;
-    background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--folha) 70%, var(--pedra)), var(--folha-escura));
-    color: #f3ffe0; box-shadow: 0 24px 50px -22px #000c, inset 0 0 0 2px #fff2; display: grid; gap: .4rem;
-  }
-  .vitoria::after { content: ''; position: absolute; left: 49%; top: 0; width: 3px; height: 46%; background: #0003; transform: rotate(-8deg); transform-origin: top; border-radius: 3px; }
-  .vitoria .rotulo { color: #e5f5c8; }
-  .vitoria strong { font-size: clamp(3rem, 9vw, 6.4rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; font-stretch: 118%; }
-  .vitoria p { max-width: 36ch; color: #e8f6d2; }
-  .vitoria small { color: #d5ebb8; }
-  .sapo-lugar { margin: 0 0 .6rem -4.2rem; position: relative; z-index: 2; }
+  .hero :global(.rotulo), .hero :global(small), .hero :global(p) { color: #e8f6d2; }
+  .hero :global(strong) { font-size: clamp(2.2rem, 9.4cqw, 5.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; white-space: nowrap; }
+  .hero :global(p) { font-size: clamp(.8rem, 2.6cqw, 1.05rem); max-width: 36ch; line-height: 1.35; }
+  .hero :global(small) { font-size: clamp(.72rem, 2.1cqw, .85rem); }
+  .sapo-lugar { margin: 0 0 14% -9rem; position: relative; z-index: 2; }
   .trilho { height: 9px; border-radius: 9px; background: #0004; overflow: hidden; margin-top: .4rem; }
   .trilho i { display: block; height: 100%; background: var(--lanterna); border-radius: inherit; transition: width .8s var(--curva); }
   .trilho.estourou i { background: var(--perigo); }
@@ -247,9 +242,7 @@
   @media (max-width: 900px) {
     .hoje { grid-template-columns: 1fr; }
     .hero { flex-direction: column-reverse; align-items: center; text-align: center; }
-    .sapo-lugar { margin: 0 0 -2.4rem; }
-    .vitoria { padding: 3rem 1.6rem 2rem; width: 100%; }
-    .vitoria p { margin-inline: auto; }
+    .sapo-lugar { margin: 0 0 -3rem; }
     .cartoes { position: static; }
   }
 </style>
