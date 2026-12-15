@@ -1,0 +1,30 @@
+// Atalhos para abrir cada folha de qualquer tela.
+import { abrirFolha } from '../folha.svelte.js';
+import Lancamento from './Lancamento.svelte';
+import Entrada from './Entrada.svelte';
+import Conta from './Conta.svelte';
+import NovaConta from './NovaConta.svelte';
+import Fatura from './Fatura.svelte';
+import Relatorio from './Relatorio.svelte';
+import ImportarCsv from './ImportarCsv.svelte';
+import Objetivo from './Objetivo.svelte';
+import Teto from './Teto.svelte';
+import Categorizar from './Categorizar.svelte';
+import Pivo from './Pivo.svelte';
+import Reserva from './Reserva.svelte';
+import Saldo from './Saldo.svelte';
+
+export const novoGasto = (p = {}) => abrirFolha(p.id ? 'Editar gasto' : 'Novo gasto', Lancamento, p);
+export const editarGasto = id => novoGasto({ id });
+export const entrada = (id = null) => abrirFolha(id ? 'Editar entrada' : 'Nova entrada', Entrada, { id });
+export const conta = (id) => abrirFolha('Conta', Conta, { id });
+export const novaConta = () => abrirFolha('Novo cartão ou conta', NovaConta);
+export const fatura = (id, mes) => abrirFolha('Fatura', Fatura, { id, mes });
+export const relatorio = () => abrirFolha('Relatório', Relatorio);
+export const importarCsv = () => abrirFolha('Importar CSV', ImportarCsv);
+export const objetivo = (id = null) => abrirFolha(id ? 'Editar objetivo' : 'Novo objetivo', Objetivo, { id });
+export const teto = categoria => abrirFolha(categoria, Teto, { categoria });
+export const categorizar = id => abrirFolha('Categoria da compra', Categorizar, { id });
+export const pivo = () => abrirFolha('Gastos mês a mês', Pivo);
+export const reserva = (id = null) => abrirFolha(id ? 'Editar reserva' : 'Nova reserva', Reserva, { id });
+export const saldo = () => abrirFolha('Saldo em conta', Saldo);

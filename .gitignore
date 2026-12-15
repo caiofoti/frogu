@@ -1,5 +1,5 @@
 # dados pessoais nunca vão para o repositório
-app/dados/
+dados/
 dados-privados/
 *.sqlite
 *.db
@@ -9,7 +9,12 @@ dados-privados/
 *.xlsx
 *.log
 .env*
+
 # logos de terceiros (marcas registradas): só na sua máquina
-app/icons/marcas/*.jpg
-app/icons/marcas/*.png
+public/icons/marcas/*.jpg
+public/icons/marcas/*.png
+
+node_modules/
 dist/
+android/
+.DS_Store

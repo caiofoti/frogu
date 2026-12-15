@@ -1,0 +1,72 @@
+/* Frogu: um pântano à noite. Pedra úmida, musgo, vitória-régia e lanterna âmbar. */
+:root {
+  color-scheme: dark light;
+  --fonte: 'Montserrat Variable', system-ui, sans-serif;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+
+  --fundo: light-dark(#d9e0c8, #0a110f);
+  --pedra: light-dark(#eceedb, #121d19);
+  --pedra-2: light-dark(#e1e6cd, #1a2823);
+  --borda: light-dark(#b9c4a0, #2b4038);
+  --tinta: light-dark(#18261d, #e5efdf);
+  --tinta2: light-dark(#4b6052, #8da597);
+  --acento: light-dark(#2f6b2a, #b4e04a);
+  --sobre-acento: light-dark(#f4ffe6, #0f1c0a);
+  --lanterna: light-dark(#b8620a, #ffb454);
+  --perigo: light-dark(#b8361f, #ff8567);
+  --entra: light-dark(#1d6b3a, #7be0a0);
+
+  --sapo: #6fbf3f; --sapo-claro: #cfee9a; --sapo-escuro: #3f8a2b;
+  --folha: #4f8f3a; --folha-escura: #2c5a24;
+
+  --ruido: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-tema='claro'] { color-scheme: light; }
+:root[data-tema='escuro'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: var(--fonte); font-weight: 500; color: var(--tinta); background: var(--fundo);
+  font-size: 15px; line-height: 1.45; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+.valor { font-variant-numeric: tabular-nums; }
+.privado .valor { filter: blur(7px); user-select: none; }
+
+/* o ar do lugar: névoa e ruído sobre tudo, vaga-lumes ao fundo */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(60vmax 40vmax at 15% 105%, light-dark(#a9bb8a66, #1d4a3a88), transparent 70%),
+    radial-gradient(50vmax 35vmax at 95% -10%, light-dark(#f0d79a66, #4a3a1466), transparent 70%),
+    var(--fundo);
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 50; pointer-events: none;
+  background: var(--ruido); opacity: light-dark(.07, .1); mix-blend-mode: overlay;
+}
+
+/* pedra: cartão com cantos entalhados e borda irregular */
+.pedra {
+  position: relative; background: linear-gradient(160deg, var(--pedra), var(--pedra-2));
+  border: 1.5px solid var(--borda); border-radius: 6px 22px 8px 24px / 22px 8px 24px 6px;
+  box-shadow: 0 1px 0 #fff1 inset, 0 14px 30px -18px #000c;
+}
+.pedra::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ruido); opacity: .09; pointer-events: none; mix-blend-mode: overlay; }
+.rotulo { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta2); }
+.titulo-tela { font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -.02em; font-stretch: 112%; }
+
+.botao {
+  border: 1.5px solid var(--borda); background: var(--pedra-2); border-radius: 14px; padding: .6rem 1rem; font-weight: 700;
+  transition: transform .15s var(--curva), background .15s, border-color .15s;
+}
+.botao:hover { border-color: var(--acento); transform: translateY(-1px); }
+.botao:active { transform: translateY(1px) scale(.98); }
+.botao.prim { background: var(--acento); color: var(--sobre-acento); border-color: transparent; }
+:focus-visible { outline: 3px solid var(--lanterna); outline-offset: 2px; }
+
+@keyframes sobe { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+.entra-sobe { animation: sobe .55s var(--curva) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

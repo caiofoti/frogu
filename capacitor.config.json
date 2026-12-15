@@ -1,0 +1,7 @@
+{
+  "appId": "app.frogu",
+  "appName": "Frogu",
+  "webDir": "dist",
+  "backgroundColor": "#0a110f",
+  "android": { "allowMixedContent": false }
+}

@@ -1,2 +1,2 @@
 @echo off
-start "Financas" /min node "%~dp0server.js" --abrir
+start "Frogu" /min node "%~dp0ferramentas\abrir.js"

@@ -1,0 +1,56 @@
+/* Peças usadas por várias telas: listas, linhas, tabelas, números. */
+.coluna { display: grid; gap: 1.2rem; align-content: start; min-width: 0; }
+.bloco { padding: 1.1rem 1.2rem; display: grid; gap: .8rem; }
+.bloco > h2, .cabeca { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-size: .8rem; }
+.bloco > h2 { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta2); }
+.lista { display: grid; }
+.linha { display: flex; align-items: center; gap: .8rem; padding: .65rem 0; width: 100%; text-align: left; background: none; border: 0; }
+.lista > .linha + .linha, .lista > * + .linha { border-top: 1px dashed var(--borda); }
+button.linha:hover .nome { color: var(--acento); }
+.linha .texto { flex: 1; min-width: 0; display: grid; }
+.linha .nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+.linha small, small { color: var(--tinta2); }
+.linha b { font-variant-numeric: tabular-nums; }
+.alerta { color: var(--perigo); }
+.entra { color: var(--entra); }
+.nota { color: var(--tinta2); font-size: .85rem; }
+.largo { width: 100%; }
+.pequeno { padding: .35rem .7rem; font-size: .8rem; border-radius: 10px; }
+.ligacao { background: none; border: 0; color: var(--acento); font-weight: 700; padding: 0; text-decoration: underline; }
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.numeros > .pedra { padding: 1rem 1.2rem; display: grid; gap: .1rem; }
+.numeros > div { display: grid; gap: .1rem; align-content: start; }
+.numeros b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+.bloco .numeros { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.bloco .numeros b { font-size: 1.15rem; }
+.destaque-linha { padding: .6rem .8rem; background: var(--fundo); border-left: 3px solid var(--lanterna); border-radius: 4px 12px 12px 4px; }
+.cabecalho-tela { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.chips-linha { display: flex; gap: .4rem; flex-wrap: wrap; }
+.grade-form { display: grid; gap: 1rem; min-width: 0; }
+.grade-form > * { min-width: 0; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.rodape-form { display: flex; gap: .6rem; flex-wrap: wrap; padding-top: .6rem; border-top: 1.5px dashed var(--borda); }
+.erro-form { color: var(--perigo); font-weight: 700; }
+.botao.alerta { color: var(--perigo); border-color: color-mix(in srgb, var(--perigo) 40%, var(--borda)); }
+
+/* tabelas: no desktop são tabelas; no celular cada linha vira um cartão */
+.tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabela th { text-align: left; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta2); padding: .5rem .6rem; position: sticky; top: 0; background: var(--pedra); }
+.tabela td { padding: .6rem; border-top: 1px dashed var(--borda); }
+.tabela .n { text-align: right; }
+.tabela tbody tr:hover { background: color-mix(in srgb, var(--acento) 7%, transparent); }
+.tabela tr.clic { cursor: pointer; }
+.rolar { overflow-x: auto; }
+@media (max-width: 760px) {
+  .par { grid-template-columns: 1fr; }
+  .tabela.cartoes thead { display: none; }
+  .tabela.cartoes, .tabela.cartoes tbody, .tabela.cartoes tr, .tabela.cartoes td { display: block; }
+  .tabela.cartoes tr { padding: .6rem 0; border-top: 1px dashed var(--borda); }
+  .tabela.cartoes td { border: 0; padding: .1rem 0; text-align: left; }
+  .tabela.cartoes td[data-rotulo]::before { content: attr(data-rotulo) ' · '; color: var(--tinta2); font-size: .75rem; }
+}
+
+/* colunas que se encaixam sem deixar buracos */
+.alvenaria { columns: 2 380px; column-gap: 1.2rem; }
+.alvenaria > * { break-inside: avoid; margin-bottom: 1.2rem; }
+.alvenaria.tres { columns: 3 340px; }

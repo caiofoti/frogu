@@ -1,13 +1,27 @@
 {
   "name": "frogu",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Finanças pessoais no seu computador: quanto dá para gastar hoje e o que vem pela frente.",
   "private": true,
-  "engines": { "node": ">=21" },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node server.js",
-    "app": "node server.js --abrir",
-    "test": "node --test testes/regras.test.js",
-    "publicar": "node publicar.js"
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node ferramentas/abrir.js",
+    "servir": "vite preview",
+    "test": "node --test testes/regras.test.cjs",
+    "build:publico": "node ferramentas/publico.js"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^9.2.0",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "vite": "^8.4.4"
   }
 }

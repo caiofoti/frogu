@@ -4,11 +4,15 @@ Regra usada para revisar: uma informação só fica se responde a uma pergunta e
 
 | Tela | Pergunta | Fica | Saiu ou mudou, e por quê |
 |---|---|---|---|
-| Hoje | Posso gastar hoje? | limite diário, quanto já foi hoje, saldo, agenda, alertas, cartões | curva do saldo (repetia a coluna "fica" da agenda); pedido para conferir o saldo quando ele envelhece |
-| Mês | O que pago e recebo neste mês? | sobra, contas (não pagas primeiro), entradas, folha | relatório com botão próprio |
+| Hoje | Posso gastar hoje? | limite diário, quanto já foi hoje, saldo, reservas, agenda, alertas, cartões | curva do saldo (repetia a coluna "fica" da agenda); pedido para conferir o saldo quando ele envelhece |
+| Mês | O que pago e recebo neste mês? | sobra, contas (não pagas primeiro) por conta ou em tabela ordenável, entradas, folha | relatório com botão próprio |
 | Gastos | Para onde foi? | média por dia do mês, categorias com o mês anterior, maiores destinos, compras | "últimos 30 dias" virou mês do calendário: um só período por tela; "todo mês" foi para Futuro |
 | Futuro | Dá para assumir mais? | quanto da entrada já tem destino, mês a mês, simulador, objetivos, parcelas, recorrentes | gráfico por conta (identidade não muda a decisão); o simulador traduz o preço em dias de limite |
-| Ajustes | Configurar e cuidar dos dados | contas, aparência, PDF, backup | campo de período (o app estende sozinho) |
+| Ajustes | Configurar e cuidar dos dados | contas, saldo e reservas, aparência, relatório (PDF, e-mail), backup | campo de período (o app estende sozinho) |
+
+## Visual
+
+O Frogu mora num pântano à noite: musgo, pedra úmida, vitória-régia e uma lanterna âmbar para o que pede atenção. O número do dia fica sobre uma vitória-régia, com o sapo em cima. Névoa, ruído e vaga-lumes são só decoração e somem com "reduzir movimento" do sistema. No desktop o menu é um totem à esquerda; no celular vira uma pílula flutuante com o botão de novo gasto no centro. Formulários abrem numa folha lateral (desktop) ou gaveta (celular).
 
 ## Linguagem
 
